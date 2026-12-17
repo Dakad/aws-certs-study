@@ -219,3 +219,21 @@ body {
 .knowledge-body img {
   @apply max-w-full;
 }
+.knowledge-body .mermaid-chart {
+  @apply my-2 overflow-x-auto;
+}
+.knowledge-body .mermaid-chart svg {
+  @apply max-w-full;
+}
+
+/* Mermaid diagrams follow the app theme: mermaid 13 paints through the
+   --mermaid-* custom properties; define them here in terms of each theme's
+   --color-slate-* variables (see components/Mermaid.jsx). */
+:root {
+  --mermaid-primaryColor: var(--color-slate-800);
+  --mermaid-mainBkg: var(--color-slate-800);
+  --mermaid-primaryBorderColor: var(--color-slate-600);
+  --mermaid-nodeBorder: var(--color-slate-600);
+  --mermaid-lineColor: var(--color-slate-500);
+  --mermaid-arrowheadColor: var(--color-slate-500);
+}

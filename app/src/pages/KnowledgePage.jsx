@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import MermaidChart from "../components/Mermaid.jsx";
 import {
   loadKnowledge,
   searchKnowledge,
@@ -95,6 +96,21 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
           );
         }
         return <span title={href}>{props.children}</span>;
+      },
+      // ```mermaid fences render as diagrams; every other code block keeps
+      // the default styling. The pre override unwraps the diagram so the SVG
+      // is not boxed by pre's background/border.
+      code: (props) => {
+        const cls = String(props.className ?? "").toLowerCase();
+        if (cls.includes("language-mermaid")) {
+          return <MermaidChart className="mermaid-chart" code={String(props.children ?? "")} />;
+        }
+        return <code className={props.className}>{props.children}</code>;
+      },
+      pre: (props) => {
+        const child = Array.isArray(props.children) ? props.children[0] : props.children;
+        if (child?.props?.className === "mermaid-chart") return child;
+        return <pre>{props.children}</pre>;
       },
     };
   }, [current?.id, variantPrefix]);

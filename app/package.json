@@ -11,6 +11,7 @@
     "parse-check": "node scripts/parse-check.mjs"
   },
   "dependencies": {
+    "mermaid": "^13.0.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-markdown": "^10.1.0",
