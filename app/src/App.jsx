@@ -56,7 +56,9 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const Active = ROUTES.find((r) => r.hash === route)?.Component ?? DailyPage;
+  const Active =
+    ROUTES.find((r) => route === r.hash || route.startsWith(r.hash + "/"))
+      ?.Component ?? DailyPage;
 
   return (
     <div className="min-h-screen px-[15%] py-4">
