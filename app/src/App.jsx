@@ -47,7 +47,13 @@ function parseHash(hash) {
 }
 
 export default function App() {
-  const [loc, setLoc] = useState(() => parseHash(window.location.hash));
+  // Without a hash in the URL, restore the last-used variant from storage.
+  const [loc, setLoc] = useState(() => {
+    if (!window.location.hash) {
+      return { variant: load("variant", "v1") === "v2" ? "v2" : "v1", page: "daily" };
+    }
+    return parseHash(window.location.hash);
+  });
   const [showHelp, setShowHelp] = useState(false);
   const [theme, setTheme] = useState(() => {
     const saved = load("theme", "midnight");
@@ -71,13 +77,13 @@ export default function App() {
   useEffect(() => {
     const onHash = () => setLoc(parseHash(window.location.hash));
     window.addEventListener("hashchange", onHash);
-    if (!window.location.hash) window.location.hash = "#v1/daily";
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
   useEffect(() => {
     const canonical = `#${loc.variant}/${loc.page}`;
     if (canonical !== window.location.hash) window.location.hash = canonical;
+    save("variant", loc.variant); // remember the current version across visits
   }, [loc]);
 
   useEffect(() => {
@@ -117,7 +123,7 @@ export default function App() {
           {ROUTES.map((r) => (
             <a
               key={r.hash}
-              href={`#${loc.variant}${r.hash}`}
+              href={`#${loc.variant}/${r.hash.slice(1)}`}
               className={
                 "rounded px-3 py-1.5 text-sm " +
                 (route?.hash === r.hash
