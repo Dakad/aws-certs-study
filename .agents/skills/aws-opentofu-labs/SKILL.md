@@ -28,3 +28,14 @@ description: Design, teach, execute, or review AWS infrastructure labs that comp
 - Link the lab to its graph nodes and exam domain. Update learner progress only from observed answers/actions; successful provisioning alone is not mastery.
 
 For tutoring turn structure and progress tracking, follow [`../aws-cloudops-tutoring/SKILL.md`](../aws-cloudops-tutoring/SKILL.md). For canonical service/concept notes and scenario links, follow [`../aws-knowledge-graph/SKILL.md`](../aws-knowledge-graph/SKILL.md).
+
+## Practical drills (restart plan Part 6)
+
+Timed, hands-on drills live in `aws-cloudops/practice/drills/domain-N.md`, one file per domain, three drills per domain (DR1–DR15 across the files, IDs running in order). The app parses the heading format `## DRn (Task X.Y): title (N min)`, so keep it exactly:
+
+1. Each drill section opens with a `**Cost:** … **Setup:** … **Teardown:** …` line.
+2. A Find table trains "where to look" (service → resource → tab); console labels drift, so teach the path, not the exact label.
+3. Numbered steps: predict before acting; the last step is always teardown plus a describe/list verification that returns nothing.
+4. A `**Good answer:**` paragraph closes the section (hidden until revealed in the app).
+
+Safety rules extend the lab rules above: personal account only (`personal-cloudops-lab`, `eu-north-1`); `aws sts get-caller-identity` before any mutation; tag every resource `study=soa-c03` and `drill=<id>`; cost guardrails (AWS Budgets alerts at $10 and $25) before the first drill; NAT gateways, ALBs, and EKS-class resources are avoided or torn down the same day; GuardDuty/Security Hub/Inspector/Config recorders are switched off after their drills. Never create an Organization or Control Tower landing zone in the lab account.
