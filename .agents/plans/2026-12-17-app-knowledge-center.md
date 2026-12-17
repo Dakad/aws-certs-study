@@ -1,6 +1,6 @@
 # app knowledge center: read-only reference surface in the study app
 
-> **Status: pending — written 2026-12-17; Q1–Q5 answered by the learner the same day (§4). Approved, not executed; ready for a build session.**
+> **Status: DONE — built 2026-12-17. Run report: [2026-12-17-app-knowledge-center-run-report.md](2026-12-17-app-knowledge-center-run-report.md).** Written 2026-12-17, planning session with an LLM; Q1–Q5 answered by the learner the same day (§4).
 
 **Written:** 2026-12-17, planning session with an LLM. Source chat: "Drills page V2 design feedback" (ses_d7be54c71ffeP7Kp6V7asyBDXm), interrupted at the plan-writing step; this plan captures its last four exchanges.
 **For:** an LLM session building this in `app/`, and for the learner.
