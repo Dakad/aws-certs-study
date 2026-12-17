@@ -155,49 +155,29 @@ function DrillCard({ drill, setActiveControls, addLogEntry }) {
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                     {label}
                   </p>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-300">
-                    <InlineCode text={text} />
-                  </p>
+                  {label === "Setup" ? (
+                    // Setup clauses are ";"-separated in the source; show them
+                    // as bullets instead of one joined paragraph.
+                    <ul className="mt-1 list-disc space-y-1 pl-4 text-sm leading-relaxed text-slate-300">
+                      {text
+                        .split(";")
+                        .map((part) => part.trim())
+                        .filter(Boolean)
+                        .map((part, i) => (
+                          <li key={i}>
+                            <InlineCode text={part} />
+                          </li>
+                        ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-1 text-sm leading-relaxed text-slate-300">
+                      <InlineCode text={text} />
+                    </p>
+                  )}
                 </div>
               )
           )}
         </div>
-      )}
-
-      {drill.findRows.length > 0 && (
-        <section className="border-t border-slate-800 pt-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-            Find table — try each item before revealing
-          </p>
-          <div className="mt-1 divide-y divide-slate-800/60">
-            {drill.findRows.map((row, i) => (
-              <div
-                key={i}
-                className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-1.5"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm leading-relaxed">
-                    <InlineCode text={row.find} />
-                  </p>
-                  {revealedRows.has(i) && (
-                    <p className="mt-0.5 text-sm leading-relaxed text-emerald-300">
-                      <InlineCode text={row.answer} />
-                    </p>
-                  )}
-                </div>
-                {!revealedRows.has(i) && (
-                  <button
-                    type="button"
-                    className="btn shrink-0"
-                    onClick={() => setRevealedRows((prev) => new Set(prev).add(i))}
-                  >
-                    Reveal
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
       )}
 
       {drill.steps.length > 0 && (
@@ -230,6 +210,42 @@ function DrillCard({ drill, setActiveControls, addLogEntry }) {
               <InlineCode text={drill.goodAnswer} />
             </p>
           </div>
+        )}
+
+        {drill.findRows.length > 0 && (
+          <section className="border-t border-slate-800 pt-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              Find table — try each item before revealing
+            </p>
+            <div className="mt-1 divide-y divide-slate-800/60">
+              {drill.findRows.map((row, i) => (
+                <div
+                  key={i}
+                  className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-1.5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm leading-relaxed">
+                      <InlineCode text={row.find} />
+                    </p>
+                    {revealedRows.has(i) && (
+                      <p className="mt-0.5 text-sm leading-relaxed text-emerald-300">
+                        <InlineCode text={row.answer} />
+                      </p>
+                    )}
+                  </div>
+                  {!revealedRows.has(i) && (
+                    <button
+                      type="button"
+                      className="btn shrink-0"
+                      onClick={() => setRevealedRows((prev) => new Set(prev).add(i))}
+                    >
+                      Reveal
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
         )}
 
         <div className="flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3">
