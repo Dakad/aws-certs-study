@@ -31,6 +31,10 @@
 - **`labs/**/EVIDENCE.md` are indexed** as part of the labs folder view (the glob is folder-scoped per Q3); provider caches under `.terraform/` are excluded by the glob engines' dot-directory default.
 - **No domain filter, no flashcards, no editing, no test→concept or drill→lab pointer rendering** — all out of scope per plan §2.
 
+## Post-run adjustments (same day, learner request)
+
+- The index view's empty main column now carries an overview of each section: one collapsible card per group (Concepts / Services / Labs) with count, one-line description, and the full page list to select from (default expanded; live-filtered by the sidebar search). `app/src/pages/KnowledgePage.jsx` only.
+
 ## Open / follow-ups
 
 - **Pre-existing bug, not touched (out of scope):** `app/src/pages/DrillsPage.jsx` (v1) writes `window.location.hash = "/drills/…"` (its `variantPrefix` is `""`), producing the fragment `#/drills/…`, which `parseHash` maps to `daily` — verified in headless Chrome (loading `#/drills/domain-1` renders the Daily page). So v1 drill sidebar/toggle navigation falls back to Daily 10. One-word fix (`"#v1"` prefix) or retire v1; learner's call, natural home is the deferred drill→lab pointers work below.
