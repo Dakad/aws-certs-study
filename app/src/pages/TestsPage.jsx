@@ -70,12 +70,19 @@ function fmtMin(sec) {
   return `${Math.max(1, Math.round(sec / 60))} min`;
 }
 
-export default function TestsPage() {
+export default function TestsPage({ route = "" }) {
   const tests = useMemo(loadTests, []);
   const mocks = useMemo(loadMocks, []);
   const all = useMemo(() => [...tests, ...mocks], [tests, mocks]);
 
-  const [selectedId, setSelectedId] = useState(all[0]?.id ?? null);
+  // The selected test lives in the URL ("#tests/<file id>"), so reloading and
+  // shared links return to the same set. Falls back to the first test.
+  const urlId = route.startsWith("#tests/") ? route.slice("#tests/".length) : null;
+  const selectedId = all.some((t) => t.id === urlId) ? urlId : all[0]?.id ?? null;
+  const selectTest = (id) => {
+    window.location.hash = id ? `#tests/${id}` : "#tests";
+  };
+
   const [attempt, setAttempt] = useState(emptyAttempt);
   const [confirmUnanswered, setConfirmUnanswered] = useState(false);
   const [missesOnly, setMissesOnly] = useState(false);
@@ -276,7 +283,7 @@ export default function TestsPage() {
           id="test-select"
           className="input"
           value={selectedId ?? ""}
-          onChange={(e) => setSelectedId(e.target.value || null)}
+          onChange={(e) => selectTest(e.target.value || null)}
         >
           <optgroup label="Practice sets">
             {tests.map((t) => (

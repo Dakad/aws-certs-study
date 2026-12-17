@@ -20,7 +20,9 @@ const SHORTCUTS = [
 ];
 
 function normalizeHash(hash) {
-  const found = ROUTES.find((r) => r.hash === hash);
+  const found = ROUTES.find(
+    (r) => hash === r.hash || hash.startsWith(r.hash + "/")
+  );
   return found ? hash : "#daily";
 }
 
@@ -86,7 +88,7 @@ export default function App() {
         </button>
       </header>
 
-      <Active />
+      <Active route={route} />
 
       {showHelp && (
         <div

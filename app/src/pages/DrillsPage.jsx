@@ -9,7 +9,6 @@ import { load, save, copyText } from "../lib/store.js";
 // PROGRESS.md.
 
 const LOG_KEY = "drill-log";
-const FILE_KEY = "drill-domain";
 const RATINGS = ["passed", "shaky", "failed"];
 
 function fmtClock(sec) {
@@ -234,26 +233,27 @@ function DrillCard({ drill, setActiveControls, addLogEntry }) {
   );
 }
 
-export default function DrillsPage() {
+export default function DrillsPage({ route = "" }) {
   const files = loadDrills();
   const [log, setLog] = useState(() => load(LOG_KEY, []));
   const [copied, setCopied] = useState(false);
   const activeControlsRef = useRef(null);
 
-  const [fileId, setFileId] = useState(() => load(FILE_KEY, null));
-  const [openDrillId, setOpenDrillId] = useState(null);
+  // Position lives in the URL: "#drills/<file>/<drill>", so reloading and
+  // shared links restore the same domain and open drill. No local persistence.
+  const [, fileSeg, drillSeg] = route.split("/");
 
-  // Fall back to the first file when nothing is selected or the saved one is gone.
-  const current = files.find((f) => f.id === fileId) ?? files[0];
-
-  useEffect(() => {
-    if (current) save(FILE_KEY, current.id);
-  }, [current]);
+  // Fall back to the first file when nothing is selected or the segment is gone.
+  const current = files.find((f) => f.id === fileSeg) ?? files[0];
+  const openDrill = current?.drills?.find((d) => d.id === drillSeg) ?? null;
 
   const selectFile = (id) => {
     if (id === current?.id) return;
-    setFileId(id);
-    setOpenDrillId(null); // a new domain starts with the compact list only
+    window.location.hash = `#drills/${id}`;
+  };
+
+  const toggleDrill = (id) => {
+    window.location.hash = openDrill?.id === id ? `#drills/${current.id}` : `#drills/${current.id}/${id}`;
   };
 
   const setActiveControls = (controls) => {
@@ -307,7 +307,7 @@ export default function DrillsPage() {
     window.setTimeout(() => setCopied(false), 2000);
   };
 
-  const openDrill = current?.drills?.find((d) => d.id === openDrillId) ?? null;
+  const openDrillId = openDrill?.id ?? null;
 
   return (
     <div className="md:flex md:items-start md:gap-4">
@@ -359,7 +359,7 @@ export default function DrillsPage() {
                   <button
                     type="button"
                     className={"btn " + (open ? "btn-primary" : "")}
-                    onClick={() => setOpenDrillId(open ? null : drill.id)}
+                    onClick={() => toggleDrill(drill.id)}
                   >
                     {open ? "Close" : drill.id}
                   </button>
