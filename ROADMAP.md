@@ -46,6 +46,7 @@ Lessons kept from the abandoned 2026 plan: diagnostic first (the week-0 baseline
 - Free calibration sources, in order: the AWS Skill Builder official SOA-C03 practice question set (week-0 baseline), Digital Cloud Training's 20 free questions (week 3), and the Tutorials Dojo 30-question sampler (week 6). Their scores are recorded in PROGRESS.md; their questions are never imported (Part 2, item 3).
 - Practical drills DR1–DR15 in `aws-cloudops/practice/drills/`, three per domain, written as the timeline reaches each domain (restart plan Part 6).
 - Live-AWS labs are scheduled in the Labs column of the weekly table above; the drill→lab mapping is the Drills column of [`knowledge/labs/README.md`](aws-cloudops/knowledge/labs/README.md), and each drill carries its back-link line. Gap coverage for drills whose lab scripts do not exist yet is scheduled in [`.agents/plans/2026-12-17-lab-gap-extensions.md`](.agents/plans/2026-12-17-lab-gap-extensions.md).
+- The app's read-only Knowledge center (renders `knowledge/{concepts,services,labs}` in-app; dev-only, tree + search) is approved but not built: [`.agents/plans/2026-12-17-app-knowledge-center.md`](.agents/plans/2026-12-17-app-knowledge-center.md).
 
 ## Scheduling constraints
 
