@@ -17,9 +17,9 @@ import {
 // The repo Markdown stays the source of truth; the app never writes to it (D7).
 
 const GROUPS = [
-  { name: "concepts", label: "Concepts" },
-  { name: "services", label: "Services" },
-  { name: "labs", label: "Labs" },
+  { name: "concepts", label: "Concepts", blurb: "cross-service principles and distinctions" },
+  { name: "services", label: "Services", blurb: "one canonical page per AWS service" },
+  { name: "labs", label: "Labs", blurb: "hands-on work against real AWS resources" },
 ];
 
 // Short labels for the five SOA-C03 domains, for front-matter chips.
@@ -34,6 +34,16 @@ const DOMAIN_LABEL = {
 export default function KnowledgePage({ route = "", variant = "v1" }) {
   const entries = useMemo(loadKnowledge, []);
   const [query, setQuery] = useState("");
+  // The overview sections in the main column start expanded; collapsing is
+  // the reader's per-view choice, not state worth persisting.
+  const [openGroups, setOpenGroups] = useState(() => new Set(GROUPS.map((g) => g.name)));
+  const toggleGroup = (name) =>
+    setOpenGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
 
   // Selection lives in the hash ("#v1|v2/knowledge/<path>"), like every other
   // page: reloading and shared links restore the same page. Both variants use
@@ -149,16 +159,57 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
 
       <main className="min-w-0 flex-1 space-y-4">
         {!current && (
-          <div className="card space-y-2">
-            <h2 className="font-semibold">Knowledge center</h2>
-            <p className="text-sm text-slate-400">
-              Read-only view of <span className="mono">aws-cloudops/knowledge/</span> —{" "}
-              {GROUPS.map((g) => `${g.label.toLowerCase()} (${byGroup.get(g.name)?.length ?? 0})`).join(", ")}
-              . The repo Markdown is the source of truth; the app never edits it and
-              nothing here executes. Browse the tree or search above. Dev-only: the
-              GitHub Pages build contains none of this content.
-            </p>
-          </div>
+          <>
+            <div className="card space-y-2">
+              <h2 className="font-semibold">Knowledge center</h2>
+              <p className="text-sm text-slate-400">
+                Read-only view of <span className="mono">aws-cloudops/knowledge/</span>. The
+                repo Markdown is the source of truth; the app never edits it and nothing here
+                executes. Open a section below to pick a page, or search in the sidebar.
+                Dev-only: the GitHub Pages build contains none of this content.
+              </p>
+            </div>
+            {GROUPS.map((g) => {
+              const list = byGroup.get(g.name) ?? [];
+              const open = openGroups.has(g.name);
+              return (
+                <section key={g.name} className="card space-y-2">
+                  <button
+                    type="button"
+                    className="flex w-full items-baseline gap-2 text-left"
+                    aria-expanded={open}
+                    onClick={() => toggleGroup(g.name)}
+                  >
+                    <span className="w-3 shrink-0 text-slate-400">{open ? "▾" : "▸"}</span>
+                    <span className="font-semibold">{g.label}</span>
+                    <span className="text-xs text-slate-400">({list.length})</span>
+                    <span className="ml-auto hidden text-xs text-slate-500 sm:inline">
+                      {g.blurb}
+                    </span>
+                  </button>
+                  {open && (
+                    <div className="flex flex-col gap-1 border-t border-slate-800 pt-2">
+                      {list.length === 0 ? (
+                        <p className="text-sm text-slate-400">No pages match the search.</p>
+                      ) : (
+                        list.map((e) => (
+                          <button
+                            key={e.id}
+                            type="button"
+                            className="btn w-full justify-start"
+                            title={e.path}
+                            onClick={() => goTo(e.id)}
+                          >
+                            <span className="truncate text-left">{e.title}</span>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+          </>
         )}
 
         {current && (
