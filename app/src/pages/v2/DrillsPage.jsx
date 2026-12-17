@@ -380,7 +380,6 @@ export default function DrillsPageV2({ route = "" }) {
                     <span className="text-[11px] font-normal opacity-70">{subtitle}</span>
                   )}
                 </span>
-                <span className="text-xs opacity-70">{file.drills?.length ?? 0}</span>
               </button>
             );
           })}
