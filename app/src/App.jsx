@@ -6,7 +6,14 @@ import DrillsPage from "./pages/DrillsPage.jsx";
 import DailyPageV2 from "./pages/v2/DailyPage.jsx";
 import TestsPageV2 from "./pages/v2/TestsPage.jsx";
 
-const THEMES = ["midnight", "paper", "aurora", "coffee", "phosphor", "riso"];
+const THEMES = ["paper", "coffee", "phosphor", "riso"];
+
+// "?theme=phosphor" in the URL sets the theme once, on load; the parameter is
+// then stripped and the choice persists like any other app state.
+function themeFromUrl() {
+  const t = new URLSearchParams(window.location.search).get("theme");
+  return THEMES.includes(t) ? t : null;
+}
 
 const ROUTES = [
   { hash: "#daily", label: "Daily 10", Component: DailyPage },
@@ -55,20 +62,30 @@ export default function App() {
     return parseHash(window.location.hash);
   });
   const [showHelp, setShowHelp] = useState(false);
-  const [theme, setTheme] = useState(() => {
-    const saved = load("theme", "midnight");
-    return THEMES.includes(saved) ? saved : "midnight";
-  });
+  const [theme, setTheme] = useState(() => themeFromUrl() ?? (() => {
+    const saved = load("theme", "paper");
+    return THEMES.includes(saved) ? saved : "paper";
+  })());
 
   // Themes are palette overrides in index.css keyed by [data-theme].
   useEffect(() => {
-    if (theme === "midnight") {
-      document.documentElement.removeAttribute("data-theme");
-    } else {
-      document.documentElement.setAttribute("data-theme", theme);
-    }
+    document.documentElement.setAttribute("data-theme", theme);
     save("theme", theme);
   }, [theme]);
+
+  // Consume a one-shot "?theme=" parameter: the choice is persisted above,
+  // so strip it from the address bar without a reload.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has("theme")) return;
+    params.delete("theme");
+    const qs = params.toString();
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + (qs ? `?${qs}` : "") + window.location.hash
+    );
+  }, []);
 
   const cycleTheme = () =>
     setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]);

@@ -93,7 +93,9 @@ export function parseTest(markdown) {
         continue;
       }
       if (state === "stem" || state === "before-level") {
-        current.stem.push(line);
+        // Blank source lines become visible gaps under whitespace-pre-wrap;
+        // drop them so stems start and flow tight.
+        if (line.trim() !== "") current.stem.push(line);
       }
     }
   }

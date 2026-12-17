@@ -8,7 +8,7 @@ body {
 }
 
 /* Themes: each block overrides the palette variables the pages reference.
-   The default ("midnight") needs no block — Tailwind's own slate/sky values apply. */
+   Available themes are cycled by the header button (App.jsx THEMES). */
 
 [data-theme="paper"] {
   color-scheme: light;
@@ -44,33 +44,6 @@ body {
 [data-theme="paper"] h2,
 [data-theme="paper"] h3 {
   font-family: Georgia, "Times New Roman", serif;
-}
-
-[data-theme="aurora"] {
-  --color-slate-950: #120a1d;
-  --color-slate-900: #1c1130;
-  --color-slate-800: #291a44;
-  --color-slate-700: #3d2a63;
-  --color-slate-600: #4d3679;
-  --color-slate-500: #7c68a3;
-  --color-slate-400: #9d8bc4;
-  --color-slate-300: #cfc0ee;
-  --color-slate-100: #f3edff;
-  --color-sky-300: #c9a8ff;
-  --color-sky-400: #b78cff;
-  --color-sky-500: #9d6bff;
-  --color-sky-600: #7d43e8;
-  --color-sky-700: #5f2fc0;
-  --color-emerald-300: #5eead4;
-  --color-emerald-400: #2dd4bf;
-  --color-emerald-500: #14b8a6;
-  --color-emerald-900: #0f3d38;
-  --color-emerald-950: #0a2b28;
-  --color-rose-300: #f9a8d4;
-  --color-rose-400: #f472b6;
-  --color-rose-700: #db2777;
-  --color-rose-800: #be185d;
-  --color-rose-900: #4c0519;
 }
 
 [data-theme="coffee"] {
