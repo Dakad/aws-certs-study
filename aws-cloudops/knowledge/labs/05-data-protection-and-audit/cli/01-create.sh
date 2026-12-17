@@ -12,7 +12,7 @@
 # Read this file before running it. Nothing here touches an existing resource.
 #
 # Required environment:
-#   AWS_PROFILE       authorized playground or personal-account profile
+#   AWS_PROFILE       personal lab account profile (`personal-cloudops-lab`)
 #   AWS_REGION        optional; defaults to AWS_DEFAULT_REGION, then us-east-1
 #
 set -euo pipefail

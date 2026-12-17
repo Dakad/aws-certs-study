@@ -4,8 +4,8 @@ Use [LEARNING_NOTES.md](LEARNING_NOTES.md) as source material for targeted revie
 
 ## When to use it
 
-- Start before the first Phase 6 mixed practice set on October 16, 2026.
-- Repeat immediately before each later timed mixed practice set.
+- Start before the first full timed exam (set 2, timed, in the PTO week of Dec 28 – Jan 3).
+- Repeat before each later full timed exam: set 3 (week 4), then each mock exam, once per attempt.
 - Spend at most 10–15 minutes on revision before starting the set.
 - Do not add a daily review schedule. After two mixed-practice cycles, assess whether this workflow improves recall without becoming repetitive.
 

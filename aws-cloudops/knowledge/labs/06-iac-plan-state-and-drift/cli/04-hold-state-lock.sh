@@ -25,7 +25,7 @@
 #                           write is refused.
 #
 # Required environment:
-#   AWS_PROFILE        authorized playground or personal-account profile
+#   AWS_PROFILE        personal lab account profile (`personal-cloudops-lab`)
 #   LAB_STATE_BUCKET   printed by cli/01
 #   LAB_STATE_KEY      printed by cli/01
 # Optional environment:

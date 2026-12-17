@@ -34,7 +34,7 @@ By the end you can:
 
 | Item | Note |
 |---|---|
-| Scope | The authorized playground or a personal account. Never a shared or production account. |
+| Scope | The personal lab account (profile `personal-cloudops-lab`, region `eu-north-1`). Never an employer or shared account. |
 | Identity | Confirm with `aws sts get-caller-identity` before the first mutation and re-confirm if the session fails mid-lab. |
 | Primary instance | `db.t3.micro`, single-AZ, PostgreSQL 17, `gp3` 20 GiB, publicly accessible, **no** Multi-AZ. On-demand in us-east-1 is roughly $0.023/hour instance + $0.003/hour storage = ~$0.62/day. |
 | Cross-Region replica | Same class in `LAB_DR_REGION` (default `us-west-2`). Roughly doubles the instance cost while running. |
@@ -236,4 +236,4 @@ Deleting an instance removes its automated backups unless `--delete-automated-ba
 - `ec2:CreateSecurityGroup`, `ec2:AuthorizeSecurityGroupIngress`, `ec2:DeleteSecurityGroup`, `ec2:DescribeVpcs`, `ec2:DescribeSecurityGroups` in the DR region
 - `cloudwatch:GetMetricStatistics` in the DR region
 
-If your playground profile is region-scoped, you may need to run steps 07–08 with a different profile or in a region where the profile has permissions. Set `LAB_DR_REGION` accordingly in step 01 or export it before step 07.
+If your lab profile is region-scoped, you may need to run steps 07–08 with a different profile or in a region where the profile has permissions. Set `LAB_DR_REGION` accordingly in step 01 or export it before step 07.

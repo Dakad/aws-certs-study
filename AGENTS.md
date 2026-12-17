@@ -1,6 +1,10 @@
 # AWS CloudOps study repository
 
-This is a personal study workspace for the AWS Certified CloudOps Engineer – Associate (SOA-C03) exam. Keep SOA-C03 learning material and learner progress distinct from supplemental question banks for other certifications.
+This is a personal study workspace for the AWS Certified CloudOps Engineer – Associate (SOA-C03) exam, targeted for 2027-02-12. Keep SOA-C03 learning material and learner progress distinct from supplemental question banks for other certifications.
+
+**This repository is public.** Employer-internal material never goes into it: no employer account IDs, ARNs, IP addresses, tenant or account names, employer Console paths, tests, drills, or onboarding-app content. Lessons drawn from work are recorded only in generic AWS terms (restart plan Part 1, D8–D9).
+
+**Time budget (planning constraint):** about 6–7 h/week total — weekdays 5 × 20–30 min for recall (Daily 10 plus miss review), weekends for new material, one drill or lab, and one timed set. Never plan above this budget. PTO Thu Dec 24 – Mon Jan 4 is the largest pre-exam block; Dec 24–25 and Dec 31–Jan 1 stay free.
 
 ## Start here
 
@@ -12,6 +16,13 @@ This is a personal study workspace for the AWS Certified CloudOps Engineer – A
 
 - `.agents/` is the source of truth for repository agent guidance. Store skills in `.agents/skills/` and custom subagent definitions in `.agents/subagents/`.
 - `.cursor/agents/` and `.cursor/skills/` are compatibility symlinks to `.agents/subagents/` and `.agents/skills/`. Do not maintain duplicate files under `.cursor/`.
+
+## Practice content, drills, and the app
+
+- Practice tests live in `aws-cloudops/practice/tests/` in the app's test format: `# Title`, `## Questions` with `### N.` entries (level line, stem, options `- A.` … `- D.`), and `## Answer key` with `**N. X.**` explanation lines plus a `Source:` line carrying a real `docs.aws.amazon.com` URL for every verified question. Do not add front matter or stable IDs to these files; the app and parse check parse this format.
+- Practical drills live in `aws-cloudops/practice/drills/domain-N.md` (format in restart plan Part 6.2: `## DRn (Task X.Y): title (N min)` headings, cost/setup/teardown line, Find table, numbered steps, Good answer).
+- `coverage.md` maps every exam-guide task statement and in-scope service to question IDs; update it with every new set.
+- The app in `app/` is a study tool (Vite + React + Tailwind): practice tests, Daily 10, and drills, with progress in browser storage. It is an exception to the "no app required" rule that applied to the knowledge graph. `mocks/` content is dev-only and excluded from the Pages build.
 
 ## Learning and progress
 
@@ -27,7 +38,7 @@ This is a personal study workspace for the AWS Certified CloudOps Engineer – A
 
 - The learner prefers AWS CLI creation, their own Console inspection, then Terraform/OpenTofu recreation. Never request AWS credentials or take control of their Console or laptop; they may share screenshots for interpretation.
 - Before an AWS mutation, show the exact command or configuration and explain its target, expected change, cost, risk, and cleanup. Verify identity with `aws sts get-caller-identity`; use the configured profile and do not add `--device-code` to SSO login by default.
-- Keep labs disposable and scoped to the learner's authorized playground or personal account. Do not use production or shared workloads as lab targets. A high budget alert is not blanket approval for avoidable spend.
+- Keep labs disposable and scoped to the learner's personal lab account (profile `personal-cloudops-lab`, region `eu-north-1`). Do not use production, shared, or employer accounts as lab targets. A high budget alert is not blanket approval for avoidable spend. Never create an AWS Organization or Control Tower landing zone in the lab account (it upgrades the Free plan and expires the credits).
 - Review plans and state before applying. Never blindly duplicate a CLI-created resource with IaC; explain import versus safe recreation. Clean up temporary resources and verify the result.
 - Do not commit credentials, state, plans, or sensitive account output.
 

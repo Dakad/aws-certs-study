@@ -9,7 +9,7 @@
 # teardown can be verified by tag instead of by remembered ID.
 #
 # Required environment:
-#   AWS_PROFILE   authorized playground or personal-account profile
+#   AWS_PROFILE   personal lab account profile (`personal-cloudops-lab`)
 # Optional environment:
 #   AWS_REGION              default us-east-1
 #   INSTANCE_TYPE           default t4g.micro  (Graviton -> needs arm64)
