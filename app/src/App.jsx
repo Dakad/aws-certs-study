@@ -3,6 +3,7 @@ import { load, save } from "./lib/store.js";
 import TestsPage from "./pages/TestsPage.jsx";
 import DailyPage from "./pages/DailyPage.jsx";
 import DrillsPage from "./pages/DrillsPage.jsx";
+import KnowledgePage from "./pages/KnowledgePage.jsx";
 import DailyPageV2 from "./pages/v2/DailyPage.jsx";
 import TestsPageV2 from "./pages/v2/TestsPage.jsx";
 import DrillsPageV2 from "./pages/v2/DrillsPage.jsx";
@@ -16,11 +17,19 @@ function themeFromUrl() {
   return THEMES.includes(t) ? t : null;
 }
 
-const ROUTES = [
+const BASE_ROUTES = [
   { hash: "#daily", label: "Daily 10", Component: DailyPage },
   { hash: "#tests", label: "Practice tests", Component: TestsPage },
   { hash: "#drills", label: "Drills", Component: DrillsPage },
 ];
+
+// The knowledge center is dev-only (plan 2026-12-17-app-knowledge-center D4):
+// same gate as the mocks content in lib/content.js. In a production build
+// import.meta.env.DEV is false, so the nav entry and route are dropped and
+// the knowledge globs stay empty — no knowledge content ships.
+const ROUTES = import.meta.env.DEV
+  ? [...BASE_ROUTES, { hash: "#knowledge", label: "Knowledge", Component: KnowledgePage }]
+  : BASE_ROUTES;
 
 // v2 redesigns live under "#v2/<page>"; legacy hashes ("#daily") mean v1.
 const V2_PAGES = {

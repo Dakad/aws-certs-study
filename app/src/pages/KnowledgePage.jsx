@@ -1,0 +1,251 @@
+import { useMemo, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import {
+  loadKnowledge,
+  searchKnowledge,
+  getEntry,
+  resolveLinkTarget,
+  resolveNodeId,
+} from "../lib/knowledge.js";
+
+// Knowledge center (plan 2026-12-17-app-knowledge-center): a read-only
+// reference surface over the repo's knowledge graph — tree by group plus
+// client-side search (D1, D3). Dev-only: lib/knowledge.js keeps the Markdown
+// globs behind import.meta.env.DEV and App.jsx drops the route in production
+// builds, so the GitHub Pages bundle never contains knowledge content (D4).
+// The repo Markdown stays the source of truth; the app never writes to it (D7).
+
+const GROUPS = [
+  { name: "concepts", label: "Concepts" },
+  { name: "services", label: "Services" },
+  { name: "labs", label: "Labs" },
+];
+
+// Short labels for the five SOA-C03 domains, for front-matter chips.
+const DOMAIN_LABEL = {
+  1: "1 Monitoring",
+  2: "2 Reliability",
+  3: "3 Deployment",
+  4: "4 Security",
+  5: "5 Networking",
+};
+
+export default function KnowledgePage({ route = "", variant = "v1" }) {
+  const entries = useMemo(loadKnowledge, []);
+  const [query, setQuery] = useState("");
+
+  // Selection lives in the hash ("#v1|v2/knowledge/<path>"), like every other
+  // page: reloading and shared links restore the same page. Both variants use
+  // their canonical form ("#v1/knowledge/…" / "#v2/knowledge/…"); the v1
+  // legacy bare "#knowledge/…" also parses, but writing the canonical form
+  // keeps one shape for every hash the app produces.
+  const idPath = route.replace(/^#knowledge\/?/, "");
+  const current = idPath ? getEntry(idPath) : null;
+  const variantPrefix = variant === "v2" ? "#v2" : "#v1";
+
+  const matches = useMemo(() => searchKnowledge(query), [query]);
+  const byGroup = useMemo(() => {
+    const grouped = new Map(GROUPS.map((g) => [g.name, []]));
+    for (const e of matches) {
+      if (grouped.has(e.group)) grouped.get(e.group).push(e);
+    }
+    return grouped;
+  }, [matches]);
+
+  const goTo = (id) => {
+    window.location.hash = `${variantPrefix}/knowledge/${id}`;
+  };
+
+  // Markdown link rewriting (D6): links between indexed knowledge files
+  // become in-app hash routes; external links open in a new tab; links into
+  // repo areas outside the indexed groups (domains/, relationships/, …) are
+  // not dead in-app links, they render as plain text with the raw target.
+  const mdComponents = useMemo(() => {
+    const entryId = current?.id ?? "";
+    return {
+      a: (props) => {
+        const href = props.href;
+        if (!href) return <span>{props.children}</span>;
+        if (/^https?:\/\//i.test(href)) {
+          return (
+            <a href={href} target="_blank" rel="noreferrer">
+              {props.children}
+            </a>
+          );
+        }
+        if (href.startsWith("#")) {
+          // In-page anchor: heading ids are not generated in this view.
+          return <span title="in-page anchor (not resolved here)">{props.children}</span>;
+        }
+        const target = resolveLinkTarget(entryId, href);
+        if (target) {
+          return (
+            <a href={`${variantPrefix}/knowledge/${target}`}>{props.children}</a>
+          );
+        }
+        return <span title={href}>{props.children}</span>;
+      },
+    };
+  }, [current?.id, variantPrefix]);
+
+  // The file's H1 is shown as the page title; strip it from the body so it
+  // is not rendered twice. The body can start with blank lines after the
+  // front matter, so allow leading whitespace before the heading.
+  const bodyMarkdown = useMemo(
+    () => (current ? current.body.replace(/^\s*#\s+.+\r?\n?/, "") : ""),
+    [current]
+  );
+
+  return (
+    <div className="md:flex md:items-start md:gap-4">
+      <aside className="mb-4 shrink-0 md:sticky md:top-4 md:mb-0 md:w-60">
+        <input
+          className="input mb-2 w-full"
+          type="search"
+          placeholder="Search titles and bodies…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          aria-label="Search knowledge pages"
+        />
+        <p className="mb-2 text-xs text-slate-400">
+          {matches.length} of {entries.length} pages
+          {query && (
+            <button type="button" className="ml-2 text-sky-400" onClick={() => setQuery("")}>
+              clear
+            </button>
+          )}
+        </p>
+        <div className="max-h-[70vh] space-y-3 overflow-y-auto pr-1">
+          {GROUPS.map((g) => {
+            const list = byGroup.get(g.name) ?? [];
+            if (!list.length) return null;
+            return (
+              <section key={g.name}>
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  {g.label} ({list.length})
+                </p>
+                <div className="flex flex-col gap-1">
+                  {list.map((e) => (
+                    <button
+                      key={e.id}
+                      type="button"
+                      className={"btn w-full justify-start " + (current?.id === e.id ? "btn-primary" : "")}
+                      title={e.path}
+                      onClick={() => goTo(e.id)}
+                    >
+                      <span className="truncate text-left">{e.title}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+          {matches.length === 0 && (
+            <p className="text-sm text-slate-400">No pages match “{query}”.</p>
+          )}
+        </div>
+      </aside>
+
+      <main className="min-w-0 flex-1 space-y-4">
+        {!current && (
+          <div className="card space-y-2">
+            <h2 className="font-semibold">Knowledge center</h2>
+            <p className="text-sm text-slate-400">
+              Read-only view of <span className="mono">aws-cloudops/knowledge/</span> —{" "}
+              {GROUPS.map((g) => `${g.label.toLowerCase()} (${byGroup.get(g.name)?.length ?? 0})`).join(", ")}
+              . The repo Markdown is the source of truth; the app never edits it and
+              nothing here executes. Browse the tree or search above. Dev-only: the
+              GitHub Pages build contains none of this content.
+            </p>
+          </div>
+        )}
+
+        {current && (
+          <>
+            <div className="card space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="mono rounded bg-slate-800 px-1.5 py-0.5 text-xs text-slate-300">
+                  {current.kind}
+                </span>
+                <h2 className="font-semibold">{current.title}</h2>
+              </div>
+              <p className="mono text-xs text-slate-500">{current.path}</p>
+              {(current.domains.length > 0 || current.lastVerified) && (
+                <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                  {current.domains.map((d) => (
+                    <span key={d} className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">
+                      {DOMAIN_LABEL[d] ?? `D${d}`}
+                    </span>
+                  ))}
+                  {current.lastVerified && (
+                    <span className="text-slate-400">last verified {current.lastVerified}</span>
+                  )}
+                </div>
+              )}
+              {current.related.length > 0 && (
+                <div className="text-sm">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    Related
+                  </p>
+                  <ul className="mt-1 space-y-0.5">
+                    {current.related.map((r, i) => {
+                      const target = resolveNodeId(r.target);
+                      return (
+                        <li key={`${r.relation}-${r.target}-${i}`}>
+                          <span className="text-slate-400">{r.relation} → </span>
+                          {target ? (
+                            <a
+                              href={`${variantPrefix}/knowledge/${target.id}`}
+                              className="text-sky-400 hover:underline"
+                            >
+                              {target.title}
+                            </a>
+                          ) : (
+                            <span className="mono">{r.target}</span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+              {current.sources.length > 0 && (
+                <div className="text-sm">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    Sources
+                  </p>
+                  <ul className="mt-1 space-y-0.5">
+                    {current.sources.map((s, i) => (
+                      <li key={`${s.url}-${i}`}>
+                        <a href={s.url} target="_blank" rel="noreferrer" className="text-sky-400 hover:underline">
+                          {s.title || s.url}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            <div className="card knowledge-body">
+              <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
+                {bodyMarkdown}
+              </ReactMarkdown>
+            </div>
+          </>
+        )}
+
+        {idPath && !current && (
+          <div className="card space-y-2">
+            <h2 className="font-semibold">No such knowledge page</h2>
+            <p className="mono text-sm text-slate-400">aws-cloudops/knowledge/{idPath}.md</p>
+            <button type="button" className="btn" onClick={() => goTo("")}>
+              Back to the index
+            </button>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

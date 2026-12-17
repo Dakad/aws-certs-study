@@ -157,3 +157,65 @@ body {
 .mono {
   @apply font-mono text-sm;
 }
+
+/* Knowledge center (dev-only): rendered-Markdown typography. Tailwind's
+   preflight resets heading, list, and table styling, so restore readable
+   defaults scoped to the page body. Theme variables (--color-slate-*) keep
+   this following the active theme. */
+.knowledge-body {
+  @apply text-[15px] leading-relaxed;
+}
+.knowledge-body h1 {
+  @apply mt-5 mb-2 text-xl font-semibold;
+}
+.knowledge-body h2 {
+  @apply mt-5 mb-2 text-lg font-semibold;
+}
+.knowledge-body h3 {
+  @apply mt-4 mb-1.5 text-base font-semibold;
+}
+.knowledge-body h4,
+.knowledge-body h5,
+.knowledge-body h6 {
+  @apply mt-3 mb-1 font-semibold;
+}
+.knowledge-body p {
+  @apply my-2;
+}
+.knowledge-body ul {
+  @apply my-2 list-disc pl-6;
+}
+.knowledge-body ol {
+  @apply my-2 list-decimal pl-6;
+}
+.knowledge-body li {
+  @apply my-0.5;
+}
+.knowledge-body blockquote {
+  @apply my-2 border-l-2 border-slate-600 pl-3 text-slate-300;
+}
+.knowledge-body code {
+  @apply rounded bg-slate-800 px-1 py-0.5 font-mono text-[13px];
+}
+.knowledge-body pre {
+  @apply my-2 overflow-x-auto rounded border border-slate-700 bg-slate-950 p-3;
+}
+.knowledge-body pre code {
+  @apply bg-transparent p-0;
+}
+.knowledge-body table {
+  @apply my-2 w-full border-collapse text-sm;
+}
+.knowledge-body th,
+.knowledge-body td {
+  @apply border border-slate-700 px-2 py-1 text-left align-top;
+}
+.knowledge-body hr {
+  @apply my-4 border-slate-700;
+}
+.knowledge-body a {
+  @apply text-sky-400 underline underline-offset-2 hover:text-sky-300;
+}
+.knowledge-body img {
+  @apply max-w-full;
+}
