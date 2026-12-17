@@ -17,12 +17,19 @@ This is a personal study workspace for the AWS Certified CloudOps Engineer – A
 - `.agents/` is the source of truth for repository agent guidance. Store skills in `.agents/skills/` and custom subagent definitions in `.agents/subagents/`.
 - `.cursor/agents/` and `.cursor/skills/` are compatibility symlinks to `.agents/subagents/` and `.agents/skills/`. Do not maintain duplicate files under `.cursor/`.
 
+## Plans and run history
+
+- `.agents/plans/` holds dated work orders named `YYYY-MM-DD-<name>.md`. Every plan starts with a status banner (DONE / pending / to-do) under its title; update it as a run progresses. A plan whose banner says DONE is closed: read it for context and decisions, do not execute it. An autonomous run ends with a run report as its final artifact.
+- The 2026-12-17 restart run is complete and closed: `2026-12-17-restart.md` (work order, decisions D1–D20, content spec), `2026-12-17-run-progress.md` (handoff record, every box checked), `2026-12-17-run-report.md` (final report; its "My tasks" list belongs to the learner and is tracked in `PROGRESS.md`).
+- The learner's current next steps live in `PROGRESS.md` and `ROADMAP.md`, never in a closed plan. Set 3 and mock exams 1–2 are deliberately unwritten timeline items (see `ROADMAP.md`). Start a new dated plan in `.agents/plans/` for the next run instead of reopening a closed one.
+
 ## Practice content, drills, and the app
 
 - Practice tests live in `aws-cloudops/practice/tests/` in the app's test format: `# Title`, `## Questions` with `### N.` entries (level line, stem, options `- A.` … `- D.`), and `## Answer key` with `**N. X.**` explanation lines plus a `Source:` line carrying a real `docs.aws.amazon.com` URL for every verified question. Do not add front matter or stable IDs to these files; the app and parse check parse this format.
 - Practical drills live in `aws-cloudops/practice/drills/domain-N.md` (format in restart plan Part 6.2: `## DRn (Task X.Y): title (N min)` headings, cost/setup/teardown line, Find table, numbered steps, Good answer).
 - `coverage.md` maps every exam-guide task statement and in-scope service to question IDs; update it with every new set.
 - The app in `app/` is a study tool (Vite + React + Tailwind): practice tests, Daily 10, and drills, with progress in browser storage. It is an exception to the "no app required" rule that applied to the knowledge graph. `mocks/` content is dev-only and excluded from the Pages build.
+- Before committing any change to `aws-cloudops/practice/` or `app/`, run the three gates and make them pass: `mise run app:parse`, `mise run app:lint`, `mise run app:build`. The parse check (`app/scripts/parse-check.mjs`) enforces the test and drill formats above.
 
 ## Learning and progress
 
@@ -52,6 +59,6 @@ This is a personal study workspace for the AWS Certified CloudOps Engineer – A
 
 ## Repository workflow
 
-- Use Jujutsu (`jj`) for local version control and `gh` for GitHub operations. Keep changes focused and preserve unrelated work.
+- Version control is mixed: plain-git branches plus an active Jujutsu (`jj`) working copy. The learner currently drives commits and pushes with plain git; use `gh` for GitHub operations. Keep changes focused and preserve unrelated work. Do not restructure VCS state (move or delete branches or jj bookmarks, rewrite, or prune) without the learner's explicit approval.
 - Prefer relative Markdown links. After documentation changes, validate links and any YAML/front matter you edited.
 - Never store AWS credentials or sensitive account output in this repository.
