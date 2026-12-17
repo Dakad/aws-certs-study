@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
+import { load, save } from "./lib/store.js";
 import TestsPage from "./pages/TestsPage.jsx";
 import DailyPage from "./pages/DailyPage.jsx";
 import DrillsPage from "./pages/DrillsPage.jsx";
+
+const THEMES = ["midnight", "paper", "aurora", "coffee", "phosphor", "riso"];
 
 const ROUTES = [
   { hash: "#daily", label: "Daily 10", Component: DailyPage },
@@ -29,6 +32,23 @@ function normalizeHash(hash) {
 export default function App() {
   const [route, setRoute] = useState(() => normalizeHash(window.location.hash));
   const [showHelp, setShowHelp] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    const saved = load("theme", "midnight");
+    return THEMES.includes(saved) ? saved : "midnight";
+  });
+
+  // Themes are palette overrides in index.css keyed by [data-theme].
+  useEffect(() => {
+    if (theme === "midnight") {
+      document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.setAttribute("data-theme", theme);
+    }
+    save("theme", theme);
+  }, [theme]);
+
+  const cycleTheme = () =>
+    setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]);
 
   useEffect(() => {
     const onHash = () => {
@@ -80,6 +100,14 @@ export default function App() {
             </a>
           ))}
         </nav>
+        <button
+          type="button"
+          className="btn"
+          onClick={cycleTheme}
+          title="Cycle color theme"
+        >
+          theme: {theme}
+        </button>
         <button
           type="button"
           className="btn"

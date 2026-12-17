@@ -7,6 +7,159 @@ body {
   @apply bg-slate-950 text-slate-100 antialiased;
 }
 
+/* Themes: each block overrides the palette variables the pages reference.
+   The default ("midnight") needs no block — Tailwind's own slate/sky values apply. */
+
+[data-theme="paper"] {
+  color-scheme: light;
+  --color-slate-950: #f2ecdb;
+  --color-slate-900: #faf6ea;
+  --color-slate-800: #ece4cd;
+  --color-slate-700: #d9cdae;
+  --color-slate-600: #c7b992;
+  --color-slate-500: #98886a;
+  --color-slate-400: #7d6f52;
+  --color-slate-300: #57492f;
+  --color-slate-100: #2c2314;
+  --color-sky-300: #9c3d1b;
+  --color-sky-400: #b54a24;
+  --color-sky-500: #c25327;
+  --color-sky-600: #a8431f;
+  --color-sky-700: #8c3a1d;
+  --color-emerald-300: #4f6228;
+  --color-emerald-400: #59702f;
+  --color-emerald-500: #5f7534;
+  --color-emerald-900: #c9d3a8;
+  --color-emerald-950: #dde2c0;
+  --color-rose-300: #8c2f1e;
+  --color-rose-400: #a03521;
+  --color-rose-700: #a13a26;
+  --color-rose-800: #8a2f1e;
+  --color-rose-900: #e5d0bd;
+  --color-amber-300: #7a5c10;
+  --color-amber-400: #8f6d14;
+}
+
+[data-theme="paper"] h1,
+[data-theme="paper"] h2,
+[data-theme="paper"] h3 {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+[data-theme="aurora"] {
+  --color-slate-950: #120a1d;
+  --color-slate-900: #1c1130;
+  --color-slate-800: #291a44;
+  --color-slate-700: #3d2a63;
+  --color-slate-600: #4d3679;
+  --color-slate-500: #7c68a3;
+  --color-slate-400: #9d8bc4;
+  --color-slate-300: #cfc0ee;
+  --color-slate-100: #f3edff;
+  --color-sky-300: #c9a8ff;
+  --color-sky-400: #b78cff;
+  --color-sky-500: #9d6bff;
+  --color-sky-600: #7d43e8;
+  --color-sky-700: #5f2fc0;
+  --color-emerald-300: #5eead4;
+  --color-emerald-400: #2dd4bf;
+  --color-emerald-500: #14b8a6;
+  --color-emerald-900: #0f3d38;
+  --color-emerald-950: #0a2b28;
+  --color-rose-300: #f9a8d4;
+  --color-rose-400: #f472b6;
+  --color-rose-700: #db2777;
+  --color-rose-800: #be185d;
+  --color-rose-900: #4c0519;
+}
+
+[data-theme="coffee"] {
+  --color-slate-950: #161009;
+  --color-slate-900: #201710;
+  --color-slate-800: #2d2115;
+  --color-slate-700: #443120;
+  --color-slate-600: #59422c;
+  --color-slate-500: #8a7154;
+  --color-slate-400: #a68d6e;
+  --color-slate-300: #cfb997;
+  --color-slate-100: #f4ead9;
+  --color-sky-300: #fdba74;
+  --color-sky-400: #f0925c;
+  --color-sky-500: #e2793f;
+  --color-sky-600: #c65f28;
+  --color-sky-700: #a04a20;
+  --color-emerald-300: #b7cba4;
+  --color-emerald-400: #9db98a;
+  --color-emerald-500: #85a878;
+  --color-emerald-900: #2a3323;
+  --color-emerald-950: #1e2519;
+  --color-rose-300: #fda4af;
+  --color-rose-400: #ef8474;
+  --color-rose-700: #b95446;
+  --color-rose-800: #9c4034;
+  --color-rose-900: #3d1f1a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #f2b135;
+}
+
+[data-theme="phosphor"] {
+  --color-slate-950: #040704;
+  --color-slate-900: #081008;
+  --color-slate-800: #0e1a0e;
+  --color-slate-700: #1c301c;
+  --color-slate-600: #2b452b;
+  --color-slate-500: #4f744f;
+  --color-slate-400: #71a071;
+  --color-slate-300: #96c896;
+  --color-slate-100: #ccf2cc;
+  /* Accent is amber here: the retro-terminal look leads with amber, green marks success. */
+  --color-sky-300: #fde68a;
+  --color-sky-400: #fcd34d;
+  --color-sky-500: #f59e0b;
+  --color-sky-600: #d97706;
+  --color-sky-700: #a16207;
+  --color-emerald-300: #86efac;
+  --color-emerald-400: #4ade80;
+  --color-emerald-500: #22c55e;
+  --color-emerald-900: #052e16;
+  --color-emerald-950: #021a0c;
+  --color-rose-300: #fca5a5;
+  --color-rose-400: #f87171;
+  --color-rose-700: #b91c1c;
+  --color-rose-800: #7f1d1d;
+  --color-rose-900: #350a0a;
+}
+
+[data-theme="riso"] {
+  color-scheme: light;
+  --color-slate-950: #f6f2e9;
+  --color-slate-900: #fffdf6;
+  --color-slate-800: #eee7d6;
+  --color-slate-700: #54483a;
+  --color-slate-600: #2a241c;
+  --color-slate-500: #6d6050;
+  --color-slate-400: #6b5c49;
+  --color-slate-300: #3e372c;
+  --color-slate-100: #1a1610;
+  --color-sky-300: #d9432e;
+  --color-sky-400: #e8543a;
+  --color-sky-500: #d64a2f;
+  --color-sky-600: #c04026;
+  --color-sky-700: #a33722;
+  --color-emerald-300: #0d8a7e;
+  --color-emerald-400: #0f9c8f;
+  --color-emerald-500: #0d9488;
+  --color-emerald-900: #cdeae4;
+  --color-emerald-950: #e2f2ee;
+  --color-rose-300: #c22743;
+  --color-rose-400: #e11d48;
+  --color-rose-700: #9f1239;
+  --color-rose-800: #881337;
+  --color-rose-900: #f1d8de;
+  --color-amber-300: #92610a;
+  --color-amber-400: #a16207;
+}
+
 .card {
   @apply rounded-lg border border-slate-700 bg-slate-900 p-4;
 }
