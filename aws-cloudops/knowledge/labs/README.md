@@ -12,14 +12,16 @@ output in this repository.
 
 ## Available labs
 
-| Lab | Domains | Live AWS | Est. cost/day | Purpose |
-|---|---|---|---:|---|
-| [01 — Disposable instance, alarm, and the OpenTofu loop](01-disposable-alarm-and-iac/README.md) | [1](../../domains/01-monitoring-logging-analysis-remediation-performance-optimization/README.md), [3](../../domains/03-deployment-provisioning-automation/README.md) | yes | < $0.50 | A disposable alarm target to replace the read-only study alarm, and the Domain 3 plan/state exercise against the same small architecture |
-| [02 — Isolated network reachability, ALB health, and Flow Logs](02-network-reachability/README.md) | [5](../../domains/05-networking-content-delivery/README.md), [2](../../domains/02-reliability-business-continuity/README.md) | yes | < $0.75 | Makes the source of an HTTP 503 deterministic, so "which component produced it" becomes answerable rather than guessable |
-| [03 — IAM policy evaluation and the AccessDenied trace](03-iam-policy-evaluation/README.md) | [4](../../domains/04-security-compliance/README.md) | no | $0 | The reasoning skill behind `AccessDenied`, with no infrastructure at all |
-| [04 — Recovery design and verified restore](04-recovery-design-and-verified-restore/README.md) | [2](../../domains/02-reliability-business-continuity/README.md) | yes | < $1.20 | RTO/RPO measurement: snapshot restore, point-in-time recovery, cross-Region replica lag under burst load — every step proves the claim with data |
-| [05 — Encryption, secrets, audit, and compliance evidence](05-data-protection-and-audit/README.md) | [4](../../domains/04-security-compliance/README.md) | yes | < $0.35 | Covers the non-IAM half of Domain 4: prove encryption in effect, compare Secrets Manager with SSM SecureString, read audit evidence, and read a Config rule's compliance state |
-| [06 — IaC plan, state, and drift](06-iac-plan-state-and-drift/README.md) | [3](../../domains/03-deployment-provisioning-automation/README.md) | yes | < $0.10 | Domain 3 mechanics: read a plan, detect drift, import vs recreate, state locking, Terragrunt multi-stack — with real AWS resources |
+| Lab | Drills | Domains | Live AWS | Est. cost/day | Purpose |
+|---|---|---|---|---:|---|
+| [01 — Disposable instance, alarm, and the OpenTofu loop](01-disposable-alarm-and-iac/README.md) | DR1, DR2, DR3 | [1](../../domains/01-monitoring-logging-analysis-remediation-performance-optimization/README.md), [3](../../domains/03-deployment-provisioning-automation/README.md) | yes | < $0.50 | A disposable alarm target to replace the read-only study alarm, and the Domain 3 plan/state exercise against the same small architecture |
+| [02 — Isolated network reachability, ALB health, and Flow Logs](02-network-reachability/README.md) | DR13, DR14, DR15 | [5](../../domains/05-networking-content-delivery/README.md), [2](../../domains/02-reliability-business-continuity/README.md) | yes | < $0.75 | Makes the source of an HTTP 503 deterministic, so "which component produced it" becomes answerable rather than guessable |
+| [03 — IAM policy evaluation and the AccessDenied trace](03-iam-policy-evaluation/README.md) | DR10 | [4](../../domains/04-security-compliance/README.md) | no | $0 | The reasoning skill behind `AccessDenied`, with no infrastructure at all |
+| [04 — Recovery design and verified restore](04-recovery-design-and-verified-restore/README.md) | DR7, DR8, DR9 | [2](../../domains/02-reliability-business-continuity/README.md) | yes | < $1.20 | RTO/RPO measurement: snapshot restore, point-in-time recovery, cross-Region replica lag under burst load — every step proves the claim with data |
+| [05 — Encryption, secrets, audit, and compliance evidence](05-data-protection-and-audit/README.md) | DR10, DR11, DR12 | [4](../../domains/04-security-compliance/README.md) | yes | < $0.35 | Covers the non-IAM half of Domain 4: prove encryption in effect, compare Secrets Manager with SSM SecureString, read audit evidence, and read a Config rule's compliance state |
+| [06 — IaC plan, state, and drift](06-iac-plan-state-and-drift/README.md) | DR4, DR5, DR6 | [3](../../domains/03-deployment-provisioning-automation/README.md) | yes | < $0.10 | Domain 3 mechanics: read a plan, detect drift, import vs recreate, state locking, Terragrunt multi-stack — with real AWS resources |
+
+The Drills column is the single source of truth for the drill→lab mapping (many-to-many; plan [2026-12-17-drill-lab-linking](../../../.agents/plans/2026-12-17-drill-lab-linking.md)). Each drill file carries the matching back-link line in its body.
 
 Labs 01, 02, 04, 05, and 06 require personal-account access. **Lab 03 does not**, so it
 remains runnable without any live resources.

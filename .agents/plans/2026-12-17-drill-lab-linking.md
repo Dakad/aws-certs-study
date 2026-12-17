@@ -1,6 +1,6 @@
 # drill ↔ lab linking: many-to-many navigation
 
-> **Status: pending — awaiting learner evaluation of the mapping model (Open questions Q1–Q4). Do not execute until the mapping is approved.**
+> **Status: DONE — executed 2026-12-17.** Q1–Q4 approved by the learner ("yes, go ahead and do it") and recorded: many-to-many mapping with the Drills column in `knowledge/labs/README.md` as source of truth (Q2), back-link lines in all fifteen drill bodies (Q2), no app rendering (Q3), gaps scheduled as cli extensions in [2026-12-17-lab-gap-extensions.md](2026-12-17-lab-gap-extensions.md) (Q4). Roadmap Labs column added the same day. Do not reopen; amend via a new dated plan.
 
 **Written:** 2026-12-17, planning session with an LLM.
 **For:** an LLM session working in this repository, and for the learner.
