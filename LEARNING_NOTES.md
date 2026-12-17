@@ -57,3 +57,5 @@ Use these notes with the [revision workflow](REVISION.md) before timed mixed pra
 - Learner correctly declined to raise the application-pool limit before more evidence, noting that additional pooled connections affect memory use. Follow-up: distinguish application-pool saturation from database capacity using pool wait/usage, database connections, freeable memory, CPU, and slow-query or wait evidence.
 - Learner asked what `HealthyHostCount` means before answering an ALB-generated 5xx scenario. This metric had not yet been introduced; teach target-group health and its limits before treating the follow-up as evidence.
 - Learner found the scenario-first approach unhelpful because the service map was unfamiliar. Preference: start the relevant domain lab before returning to scenarios; scenarios must use signals established through the lab or a prior explicit service map.
+
+| 2026-12-17 | Daily 10 (D1) | untimed | 7/10 (70%) | D1 7/10 |
