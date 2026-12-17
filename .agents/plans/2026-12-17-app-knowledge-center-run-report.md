@@ -34,6 +34,7 @@
 ## Post-run adjustments (same day, learner request)
 
 - The index view's empty main column now carries an overview of each section: one collapsible card per group (Concepts / Services / Labs) with count, one-line description, and the full page list to select from (default expanded; live-filtered by the sidebar search). `app/src/pages/KnowledgePage.jsx` only.
+- Mermaid fences render as inline SVG diagrams (`app/src/components/Mermaid.jsx`, dep `mermaid@13`), themed through `--mermaid-*` custom properties mapped to each theme's slate variables in `index.css`; parse errors fall back to the raw fence. Two `flowchart TD` diagrams exist in the indexed groups; verified in paper/coffee/phosphor.
 
 ## Open / follow-ups
 
