@@ -344,94 +344,94 @@ A CloudFront distribution serves a website from an S3 bucket. Users can still by
 
 ## Answer key
 
-These are the intended answers. The sources are names of AWS documentation guides and sections, not links: search for them on docs.aws.amazon.com. If an answer seems to disagree with the current docs, trust the docs and note it.
+These answers were verified against the current AWS documentation on 2026-12-17; each entry's `Source:` line is a live docs.aws.amazon.com URL. Corrections found during verification are noted in the affected entries. Log every miss with its domain and the misconception behind it.
 
 **1. C.** CloudTrail event history keeps 90 days of management events for free, and DeleteBucket is a management event. Its userIdentity names the caller. Server access logs (A) are written to a bucket and record requests, which makes them slow and incomplete for this. Config (B) shows what changed, but the who comes from CloudTrail. Domain 4.
-Source: *AWS CloudTrail User Guide*, "Working with CloudTrail event history".
+Source: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-console.html.
 
 **2. A.** A private instance reaches the internet through a NAT gateway in a public subnet, and the private subnet routes 0.0.0.0/0 to it. An internet gateway route only works for instances with a public IP, which would make them public. Gateway endpoints (D) exist only for S3 and DynamoDB. Domain 5.
-Source: *Amazon VPC User Guide*, "NAT gateways".
+Source: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-working-with.html.
 
 **3. B.** Memory and disk-space usage happen inside the operating system, so EC2 can't see them from the hypervisor. The CloudWatch agent publishes them, for example `mem_used_percent`. Detailed monitoring (A) only changes the period from 5 minutes to 1 minute. Domain 1.
-Source: *Amazon CloudWatch User Guide*, "Collect metrics, logs and traces with the CloudWatch agent".
+Source: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html.
 
 **4. D.** Loose targets (hours to a day) mean backup and restore, the cheapest strategy: copy the backups to the other Region (with AWS Backup cross-Region copy, for example) and rebuild when needed. Pilot light, warm standby and multi-site cost progressively more for faster recovery. Domain 2.
-Source: *AWS Well-Architected, Reliability Pillar*, "Disaster recovery (DR) objectives" and the DR strategies whitepaper.
+Source: https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html.
 
 **5. A.** A change set shows the proposed changes, including whether each resource would be replaced, before anything happens. Drift detection (B) compares the stack with live resources, not with a new template. Domain 3.
-Source: *AWS CloudFormation User Guide*, "Update CloudFormation stacks using change sets".
+Source: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-changesets.html.
 
 **6. C.** With health check type EC2, the group only replaces instances that fail EC2 status checks. Set it to ELB so that load balancer health checks count too. Domain 2.
-Source: *Amazon EC2 Auto Scaling User Guide*, "Health checks for instances in an Auto Scaling group".
+Source: https://docs.aws.amazon.com/autoscaling/ec2/userguide/healthcheck.html.
 
 **7. B.** Secrets Manager stores secrets encrypted with KMS and has managed rotation for RDS credentials, with no Lambda to write. A SecureString in Parameter Store (A) is encrypted but has no built-in rotation. Domain 4.
-Source: *AWS Secrets Manager User Guide*, "Rotate AWS Secrets Manager secrets".
+Source: https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html.
 
 **8. D.** CloudWatch alarms can run EC2 actions directly: stop, terminate, reboot or recover. Here that's CPUUtilization below 5% over one hour, for example 12 periods of 5 minutes. A (Lambda) works, but it's code to maintain. Domain 1.
-Source: *Amazon CloudWatch User Guide*, "Create alarms to stop, terminate, reboot, or recover an EC2 instance".
+Source: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/US_AlarmAtThresholdEC2.html.
 
 **9. B.** "M out of N" counts breaching datapoints anywhere in the last N periods: here 85, 90 and 88 are above 80, so 3 of 5 → ALARM. They don't have to be consecutive. D is a trap: missing-data treatment only matters when datapoints are missing. Domain 1.
-Source: *Amazon CloudWatch User Guide*, "Using Amazon CloudWatch alarms" (evaluating an alarm).
+Source: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html.
 
 **10. C.** A gateway endpoint for S3 adds a route to S3 in the route tables, so the traffic bypasses the NAT gateway. Gateway endpoints have no hourly or data charge. Transfer Acceleration (A) speeds up long-distance uploads and costs extra. Domain 5.
-Source: *AWS PrivateLink Guide*, "Gateway endpoints for Amazon S3".
+Source: https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html.
 
-**11. A.** In a Multi-AZ DB *instance* deployment, the standby only exists for failover and can't serve reads. A read replica is a separate, readable copy with its own endpoint. Watch out: a Multi-AZ DB *cluster* deployment does have two readable standbys, so read the wording carefully. Domain 2.
-Source: *Amazon RDS User Guide*, "Multi-AZ DB instance deployments" and "Working with DB instance read replicas".
+**11. A.** In a Multi-AZ DB *instance* deployment, the standby only exists for failover and can't serve reads. A read replica is a separate, readable copy with its own endpoint. Watch out: a Multi-AZ DB *cluster* deployment does have readable standby DB instances, so read the wording carefully. Verified against the current RDS docs on 2026-12-17. Domain 2.
+Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html.
 
 **12. D.** DeletionPolicy controls what happens to the resource when the stack deletes it. `Snapshot` takes a final snapshot. UpdateReplacePolicy (A) only applies when an update replaces the resource. Termination protection (C) blocks deleting the stack at all, which isn't what was asked. Domain 3.
-Source: *AWS CloudFormation User Guide*, "DeletionPolicy attribute".
+Source: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-deletionpolicy.html.
 
-**13. B.** PowerUserAccess allows everything except most IAM and Organizations actions. It keeps a few exceptions, such as creating service-linked roles and listing roles. So the bucket succeeds and the role fails partway through the apply. (Same lesson as your W4 Q34.) Domain 4.
-Source: *AWS Managed Policy Reference*, "PowerUserAccess".
+**13. B.** PowerUserAccess allows everything except most IAM and Organizations actions. It keeps a few exceptions, such as creating service-linked roles and listing roles. So the bucket succeeds and the role fails partway through the apply. Domain 4.
+Source: https://docs.aws.amazon.com/aws-managed-policy/latest/reference/PowerUserAccess.html.
 
 **14. A.** EC2 sends a state-change event to EventBridge for every transition, however it was caused. A CloudTrail filter on StopInstances (C) misses stops that don't go through that API, such as a shutdown from inside the OS. Domain 1.
-Source: *Amazon EventBridge User Guide*, "Event patterns"; *Amazon EC2 User Guide*, "EC2 instance state change events".
+Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/monitoring-instance-state-changes.html.
 
 **15. C.** Failover routing answers with the primary record while it's healthy and with the secondary when it isn't. For an alias to an ALB, "evaluate target health" can stand in for a separate health check. Domain 5.
-Source: *Amazon Route 53 Developer Guide*, "Failover routing" and "Configuring DNS failover".
+Source: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html.
 
 **16. D.** On-premises servers become managed nodes through a hybrid activation: install the SSM Agent and register it with the activation code and ID. The activation names an IAM service role for the servers. Instance profiles (2) only exist for EC2. The agent connects out to Systems Manager over 443, so no inbound port is needed (4). Domain 3.
-Source: *AWS Systems Manager User Guide*, "Setting up Systems Manager for hybrid and multicloud environments".
+Source: https://docs.aws.amazon.com/systems-manager/latest/userguide/hybrid-activation-managed-nodes.html.
 
 **17. B.** A metric filter turns matching log lines into a CloudWatch metric, and you alarm on it like any other metric. Here that's Sum > 10 over one 5-minute period. A and D work but are far more complex. Domain 1.
-Source: *Amazon CloudWatch Logs User Guide*, "Creating metrics from log events using filters".
+Source: https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CreateMetricFilterProcedure.html.
 
 **18. A.** A lifecycle hook holds the instance in `Terminating:Wait` until it's completed or times out (1 hour by default). Scale-in protection (B) stops the instance being chosen at all. Domain 2.
-Source: *Amazon EC2 Auto Scaling User Guide*, "Amazon EC2 Auto Scaling lifecycle hooks".
+Source: https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html.
 
 **19. C.** StackSets with service-managed permissions use Organizations to deploy to target OUs. Automatic deployment adds the stack to accounts that join later. Domain 3.
-Source: *AWS CloudFormation User Guide*, "Create a stack set with service-managed permissions".
+Source: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/what-is-cfnstacksets.html.
 
-**20. D.** minimumHealthyPercent 100 means ECS may never drop below 4 running healthy tasks, and maximumPercent 200 lets it run up to 8. So it starts new tasks first, then drains the old ones. Compare your W4 Q1, where maximumPercent 100 forced ECS to stop old tasks first. Domain 3.
-Source: *Amazon ECS Developer Guide*, "Deploy Amazon ECS services by replacing tasks" (rolling update).
+**20. D.** minimumHealthyPercent 100 means ECS may never drop below 4 running healthy tasks, and maximumPercent 200 lets it run up to 8. So it starts new tasks first, then drains the old ones. (With maximumPercent 100 instead, ECS must stop old tasks before it can start new ones.) Domain 3.
+Source: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html.
 
 **21. B.** Security groups are stateful, so the response to an allowed inbound request is always allowed (A is wrong). Network ACLs are stateless: the response goes out to the client's ephemeral port and needs its own outbound rule. An inbound ACCEPT with an outbound REJECT is the classic Flow Logs pattern for this. Domain 5.
-Source: *Amazon VPC User Guide*, "Flow log record examples" and "Control subnet traffic with network access control lists".
+Source: https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.html.
 
 **22. A.** An existing volume can't be encrypted in place. You go through a snapshot: copy it with encryption (or create an encrypted volume directly from the snapshot), then swap the volumes. Encryption by default (C) only affects new volumes. Domain 4.
-Source: *Amazon EBS User Guide*, "Amazon EBS encryption" and "Encryption by default".
+Source: https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html.
 
 **23. C.** Config rules can have automatic remediation actions, which are Systems Manager Automation runbooks, for example AWS-DisableS3BucketPublicReadWrite. Domain 1 (remediation) with Domain 4 overlap.
-Source: *AWS Config Developer Guide*, "Remediating noncompliant resources with AWS Config rules".
+Source: https://docs.aws.amazon.com/config/latest/developerguide/setup-autoremediation.html.
 
-**24. D.** Cross-Region Replication needs versioning on both buckets. Replication Time Control adds an SLA: 99.99% of objects within 15 minutes, with replication metrics. Existing objects aren't replicated by default, which is what S3 Batch Replication is for. Domain 2.
-Source: *Amazon S3 User Guide*, "Replicating objects within and across Regions" and "Meeting compliance requirements with S3 Replication Time Control".
+**24. D.** Cross-Region Replication needs versioning on both buckets. Replication Time Control adds an SLA: the current S3 documentation states RTC replicates most objects in seconds and 99.9 percent of objects within 15 minutes (verification note 2026-12-17: earlier materials said 99.99%; the docs now say 99.9 percent), with replication metrics. Existing objects aren't replicated by default, which is what S3 Batch Replication is for. Domain 2.
+Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-time-control.html.
 
 **25. B.** Run Command is for one-off commands at scale. Its rate controls are concurrency (a number or a percentage) and an error threshold, and it can send output to S3 or CloudWatch Logs. State Manager (C) keeps a configuration in place on a schedule rather than running something once. Domain 3.
-Source: *AWS Systems Manager User Guide*, "Running commands at scale" (concurrency and error controls).
+Source: https://docs.aws.amazon.com/systems-manager/latest/userguide/run-command.html.
 
 **26. C.** gp2 IOPS come from a baseline (3 IOPS per GiB) plus burst credits. BurstBalance at 0 and a flat ReadIOPS mean the volume is throttled at its baseline. gp3 or io1/io2 let you set IOPS independently of size. CPU isn't the bottleneck (A), and Performance Insights (D) only diagnoses. Domain 1 (performance).
-Source: *Amazon RDS User Guide*, "Amazon RDS DB instance storage" (gp2 burst balance, gp3).
+Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Storage.html.
 
-**27. A.** A PITR restore always creates a new table. You then repoint the application or copy the needed items back. PITR covers up to the last 35 days, depending on the configured recovery period. Domain 2.
-Source: *Amazon DynamoDB Developer Guide*, "Point-in-time recovery for DynamoDB".
+**27. A.** A PITR restore always creates a new table. You then repoint the application or copy the needed items back. PITR covers up to the last 35 days: the recovery period is configurable between 1 and 35 days (default 35) — verified against the current docs on 2026-12-17. Domain 2.
+Source: https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/PointInTimeRecovery.html.
 
 **28. D.** ContinueUpdateRollback can skip resources that can no longer roll back (ResourcesToSkip) and brings the stack back to UPDATE_ROLLBACK_COMPLETE. Drift detection (B) only reports differences and repairs nothing. Domain 3.
-Source: *AWS CloudFormation User Guide*, "Continue rolling back an update".
+Source: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-continueupdaterollback.html.
 
-**29. B.** DNS-validated ACM certificates renew automatically while the CNAME record stays in place and the certificate is in use. Email-validated ones need someone to act on the renewal emails. Imported certificates are never renewed by ACM at all. This expands your W4 Q6. Domain 4.
-Source: *AWS Certificate Manager User Guide*, "Managed certificate renewal in AWS Certificate Manager".
+**29. B.** DNS-validated ACM certificates renew automatically while the CNAME record stays in place and the certificate is in use; for email-validated certificates the current ACM documentation says ACM "will send you email notices when expiration is approaching" instead of renewing automatically, so someone must act on them. Imported certificates are never renewed by ACM at all. Verified against the current docs on 2026-12-17. Domain 4.
+Source: https://docs.aws.amazon.com/acm/latest/userguide/acm-renewal.html.
 
 **30. C.** Origin access control signs CloudFront's requests to S3. The bucket policy then allows only `cloudfront.amazonaws.com` for that distribution (an `AWS:SourceArn` condition), and Block Public Access stays on. OAC replaces the older origin access identity (OAI). Domain 5.
-Source: *Amazon CloudFront Developer Guide*, "Restrict access to an Amazon S3 origin".
+Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html.

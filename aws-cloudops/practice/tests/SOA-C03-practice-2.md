@@ -293,7 +293,7 @@ A production EC2 instance needs more IOPS on its gp2 data volume. The volume can
 
 - A. Stop the instance, snapshot the volume, and restore it as gp3
 - B. Create a RAID 0 array with a second volume while the instance runs
-- C. Modify the volume type to gp3 with higher IOPS using Elastic Volumes while it stays attached, knowing that another modification must wait at least 6 hours
+- C. Modify the volume type to gp3 with higher IOPS using Elastic Volumes while it stays attached, knowing that each modification must complete before the next one and modifications are capped at four per rolling 24-hour period
 - D. Enable EBS-optimised mode, which doubles the IOPS
 
 ### 27.
@@ -344,94 +344,94 @@ A website behind CloudFront is hit by a flood of requests from a small number of
 
 ## Answer key
 
-These are the intended answers. The sources are names of AWS documentation guides and sections, not links: search for them on docs.aws.amazon.com. If an answer seems to disagree with the current docs, trust the docs and note it.
+These answers were verified against the current AWS documentation on 2026-12-17; each entry's `Source:` line is a live docs.aws.amazon.com URL. Corrections found during verification are noted in the affected entries. Log every miss with its domain and the misconception behind it.
 
 **1. B.** New log groups default to "Never expire", so storage grows even with steady ingestion. Set a retention period, and export to S3 if logs must be kept longer but cheaply. Domain 1.
-Source: *Amazon CloudWatch Logs User Guide*, "Change log data retention in CloudWatch Logs".
+Source: https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatchLogsConcepts.html.
 
 **2. D.** GuardDuty analyses VPC Flow Logs, DNS logs and CloudTrail events against threat intelligence, without agents for that core detection. Inspector (B) scans for software vulnerabilities, and Config (A) checks configuration. Domain 4.
-Source: *Amazon GuardDuty User Guide*, "GuardDuty finding types".
+Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html.
 
 **3. A.** Drift detection compares each supported resource's live configuration with the template's expected values. Domain 3.
-Source: *AWS CloudFormation User Guide*, "Detect unmanaged configuration changes to stacks and resources with drift detection".
+Source: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html.
 
 **4. C.** Surviving the loss of one AZ needs capacity in at least two AZs behind a load balancer. Two Regions (D) is more than the requirement asks for and costs more. Domain 2.
-Source: *Amazon EC2 Auto Scaling User Guide*, "Auto Scaling groups with multiple Availability Zones".
+Source: https://docs.aws.amazon.com/autoscaling/ec2/userguide/attach-load-balancer-asg.html.
 
 **5. A.** Target tracking works like a thermostat: you set the target value, and Auto Scaling creates and manages the alarms. Domain 2.
-Source: *Amazon EC2 Auto Scaling User Guide*, "Target tracking scaling policies".
+Source: https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html.
 
 **6. B.** Private hosted zones need both VPC attributes, enableDnsSupport and enableDnsHostnames, set to true. Resolution goes through the VPC's Route 53 Resolver, not through the internet (D). Domain 5.
-Source: *Amazon Route 53 Developer Guide*, "Working with private hosted zones" (considerations).
+Source: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/hosted-zone-private-considerations.html.
 
 **7. C.** A Config aggregator collects configuration and compliance data from several accounts and Regions, or from a whole organization, into one account. Domain 4.
-Source: *AWS Config Developer Guide*, "Multi-account multi-Region data aggregation".
+Source: https://docs.aws.amazon.com/config/latest/developerguide/aggregate-data.html.
 
 **8. D.** Image Builder pipelines build, test and distribute AMIs on a schedule, using components for the patching and the agent installation. DLM (B) automates snapshot and AMI *lifecycle* (retention), not builds. Domain 3.
-Source: *EC2 Image Builder User Guide*, "What is EC2 Image Builder?".
+Source: https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html.
 
 **9. C.** For a metric that only reports when something bad happens, no data means all is well, so treat missing data as `notBreaching`. Breaching (A) is right for the opposite case, a heartbeat metric whose silence is the problem, like the killswitch alarms at work. Domain 1.
-Source: *Amazon CloudWatch User Guide*, "Configuring how CloudWatch alarms treat missing data".
+Source: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html.
 
 **10. A.** Composite alarms combine other alarms' states with AND, OR and NOT. Put the actions only on the composite alarm to cut the noise. Domain 1.
-Source: *Amazon CloudWatch User Guide*, "Create a composite alarm".
+Source: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Create_Composite_Alarm.html.
 
 **11. D.** Multi-AZ with automatic failover promotes a replica when the primary fails, and it needs at least one replica. Snapshots (A) restore data later but leave the cache down. Domain 2.
-Source: *Amazon ElastiCache User Guide*, "Minimizing downtime in ElastiCache by using Multi-AZ".
+Source: https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/multi-az.html.
 
 **12. B.** State Manager associations reapply a desired configuration on a schedule. Targeting by tag picks up new instances. Run Command (A) runs once. Domain 3.
-Source: *AWS Systems Manager User Guide*, "AWS Systems Manager State Manager".
+Source: https://docs.aws.amazon.com/systems-manager/latest/userguide/state-manager-about.html.
 
 **13. C.** Canary means two steps: a percentage, a wait, then the rest. Linear (B) shifts equal increments at fixed intervals. A rolling update (D) isn't available with the CODE_DEPLOY controller. This is the kind of exact name the exam checks. Domain 3.
-Source: *AWS CodeDeploy User Guide*, "Deployment configurations on an Amazon ECS compute platform".
+Source: https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html.
 
 **14. A.** A permissions boundary sets the maximum: the effective permissions are the intersection of the identity policy and the boundary. Only s3:GetObject (and s3:PutObject) are in both. Domain 4.
-Source: *IAM User Guide*, "Permissions boundaries for IAM entities" and "Policy evaluation logic".
+Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html.
 
 **15. D.** An ALB returns 503 when the target group has no registered targets. If targets are registered but all unhealthy, the ALB fails open and still sends them traffic. Malformed responses (C) produce a 502. A request that reached the ALB had already resolved DNS (A). Domain 5.
-Source: *Elastic Load Balancing, Application Load Balancers*, "Troubleshoot your Application Load Balancers" (HTTP 502, HTTP 503).
+Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html.
 
 **16. B.** Aurora Global Database replicates storage across Regions with typical lag under a second. A secondary cluster can be promoted in about a minute. Multi-AZ (C) doesn't survive the loss of a Region. Domain 2.
-Source: *Amazon Aurora User Guide*, "Using Amazon Aurora Global Database".
+Source: https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html.
 
 **17. A.** High-resolution custom metrics (StorageResolution 1) keep 1-second datapoints, and alarms on them can use 10- or 30-second periods. Detailed monitoring (B) only gives 1-minute EC2 metrics. Domain 1.
-Source: *Amazon CloudWatch User Guide*, "Publish custom metrics" (high-resolution metrics).
+Source: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html.
 
 **18. C.** The agent writes with the instance role's credentials. Without logs:CreateLogGroup, CreateLogStream and PutLogEvents (all in CloudWatchAgentServerPolicy), nothing arrives. The agent's own log, `amazon-cloudwatch-agent.log`, shows the AccessDenied. Domain 1.
-Source: *Amazon CloudWatch User Guide*, "Create IAM roles and users for use with the CloudWatch agent".
+Source: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Agent-Credentials-Preference.html.
 
 **19. D.** A CreationPolicy makes CloudFormation wait for a success signal (cfn-signal), up to a timeout, before marking the instance complete. DependsOn (A) only orders resource creation, and an instance counts as created as soon as it launches. Domain 3.
-Source: *AWS CloudFormation User Guide*, "CreationPolicy attribute" and "cfn-signal".
+Source: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-creationpolicy.html.
 
 **20. B.** The deployment circuit breaker detects a deployment that can't reach a steady state and, with rollback enabled, returns to the last completed deployment. It only applies to the rolling update (ECS) controller. Domain 3.
-Source: *Amazon ECS Developer Guide*, "How the Amazon ECS deployment circuit breaker detects failures".
+Source: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html.
 
 **21. C.** Default encryption with SSE-KMS applies the key when the request doesn't name one. S3 Bucket Keys cut KMS calls, and therefore their cost. A bucket policy can also deny uploads that name another key. Since 2023, S3 encrypts new objects with SSE-S3 by default, but that isn't your own KMS key. Domain 4.
-Source: *Amazon S3 User Guide*, "Setting default server-side encryption behavior for Amazon S3 buckets" and "Reducing the cost of SSE-KMS with Amazon S3 Bucket Keys".
+Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html.
 
 **22. A.** Peering connections aren't transitive: traffic can't pass through VPC B. A transit gateway acts as a hub and scales better than a full mesh of peerings. Cross-account peering does exist, so B is wrong. Domain 5.
-Source: *Amazon VPC Peering Guide*, "VPC peering limitations"; *Amazon VPC Transit Gateways*, "What is a transit gateway?".
+Source: https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html.
 
-**23. D.** A system status check failure means a problem on AWS's side. The recover action moves the instance to new hardware and keeps its ID, private IPs, Elastic IPs and metadata. Many current instance types also recover automatically by default, but the alarm-based action is what the exam asks about. Domain 1.
-Source: *Amazon EC2 User Guide*, "Recover your instance" and "Create alarms that stop, terminate, reboot, or recover an instance".
+**23. D.** A system status check failure means a problem on AWS's side. The recover action moves the instance to new hardware and keeps its ID, private IPs, Elastic IPs and metadata. Verification note 2026-12-17: the current EC2 documentation confirms two mechanisms — simplified automatic recovery (enabled by default on supported instances during launch) and CloudWatch action based recovery (the alarm-based approach this question asks about, configured after launch). Domain 1.
+Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-recover.html.
 
 **24. B.** Organizations backup policies push backup plans to member accounts. Vault Lock in compliance mode becomes immutable after its cooling-off period, so even the root user can't delete the recovery points early. Domain 2.
-Source: *AWS Backup Developer Guide*, "Backup policies" and "AWS Backup Vault Lock".
+Source: https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html.
 
-**25. A.** Without internet access, the agent needs interface endpoints for ssm and ssmmessages, plus ec2messages for older agent versions (check the current docs for your agent version). The endpoint security group must allow 443 from the instances. Gateway endpoints only exist for S3 and DynamoDB (2). Session Manager needs no inbound port (4). Domain 3, with Domain 5 overlap.
-Source: *AWS Systems Manager User Guide*, "Improve the security of EC2 instances by using VPC endpoints for Systems Manager".
+**25. A.** Without internet access, the agent needs interface endpoints for ssm and ssmmessages, plus ec2messages. Verification note 2026-12-17: the current Systems Manager documentation still lists ec2messages.region.amazonaws.com alongside ssm and ssmmessages as required outbound endpoints for Session Manager, so all three are needed here. The endpoint security group must allow 443 from the instances. Gateway endpoints only exist for S3 and DynamoDB (2). Session Manager needs no inbound port (4). Domain 3, with Domain 5 overlap.
+Source: https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-getting-started-privatelink.html.
 
-**26. C.** Elastic Volumes changes type, size and IOPS on an attached, in-use volume. Between two modifications of the same volume you must wait at least 6 hours, and the volume must be in-use or available. Domain 1 (performance).
-Source: *Amazon EBS User Guide*, "Modify a volume using Amazon EBS Elastic Volumes" (requirements and limitations).
+**26. C.** Elastic Volumes changes type, size and IOPS on an attached, in-use volume. Verification note 2026-12-17: the current EBS documentation no longer states a fixed 6-hour wait between modifications; it says you must wait for each modification to reach the completed state before initiating another, and you may modify a volume up to four times within a rolling 24-hour period (the volume must be in-use or available). Domain 1 (performance).
+Source: https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html.
 
 **27. D.** A volume restored from a snapshot loads each block from S3 the first time it's read. Fast snapshot restore pre-initialises volumes for chosen AZs (at a cost), or you can read every block first, for example with `fio` or `dd`. Domain 2.
-Source: *Amazon EBS User Guide*, "Initialize Amazon EBS volumes" and "Amazon EBS fast snapshot restore".
+Source: https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html.
 
-**28. B.** Using a KMS key across accounts needs both sides: the key policy in the key's account must allow the other account, and the other account's IAM policy must allow the use. Here the key policy is the missing half. This matches your Lab 03 pattern from October. Domain 4.
-Source: *AWS KMS Developer Guide*, "Allowing users in other accounts to use a KMS key".
+**28. B.** Using a KMS key across accounts needs both sides: the key policy in the key's account must allow the other account, and the other account's IAM policy must allow the use. Here the key policy is the missing half. Domain 4.
+Source: https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html.
 
 **29. A.** An inbound endpoint lets DNS queries from outside (on-premises) into the VPC's Resolver, and so into its private hosted zones. Outbound endpoints (B) go the other way: from the VPC to on-premises DNS. Domain 5.
-Source: *Amazon Route 53 Developer Guide*, "Resolving DNS queries between VPCs and your network".
+Source: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-forwarding-inbound-queries.html.
 
 **30. C.** WAF for CloudFront is a global web ACL managed in us-east-1. A rate-based rule counts requests per IP (or another key) over a time window and blocks those above the limit. A NACL (A) acts at the origin, behind the edge, and only sees CloudFront's IP addresses. Domain 5.
-Source: *AWS WAF Developer Guide*, "Using rate-based rule statements".
+Source: https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based.html.
