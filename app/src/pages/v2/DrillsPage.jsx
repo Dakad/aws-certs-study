@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { loadDrills } from "../../lib/content.js";
 import { load, save, copyText } from "../../lib/store.js";
 import InlineCode from "../../components/InlineCode.jsx";
+import ClampText from "../../components/ClampText.jsx";
 
 // v2 Drills page: a domain-chip strip on top (the only domain switcher), a
 // sidebar drill list (the only drill switcher), and the open drill workspace
@@ -391,7 +392,7 @@ export default function DrillsPageV2({ route = "" }) {
                     <span className="block text-sm font-medium">
                       <span className="mono text-xs text-slate-400">{drill.id}</span>
                       {" · "}
-                      {drill.title}
+                      <ClampText text={drill.title} lines={2} />
                     </span>
                     <span className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
                       {drill.task} · {drill.minutes} min
