@@ -33,7 +33,7 @@ export function splitSections(markdown) {
   return sections;
 }
 
-function firstTitle(markdown) {
+export function firstTitle(markdown) {
   const m = String(markdown).match(/^# (.+)$/m);
   return m ? m[1].trim() : "";
 }

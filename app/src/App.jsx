@@ -5,6 +5,7 @@ import DailyPage from "./pages/DailyPage.jsx";
 import DrillsPage from "./pages/DrillsPage.jsx";
 import DailyPageV2 from "./pages/v2/DailyPage.jsx";
 import TestsPageV2 from "./pages/v2/TestsPage.jsx";
+import DrillsPageV2 from "./pages/v2/DrillsPage.jsx";
 
 const THEMES = ["paper", "coffee", "phosphor", "riso"];
 
@@ -22,10 +23,10 @@ const ROUTES = [
 ];
 
 // v2 redesigns live under "#v2/<page>"; legacy hashes ("#daily") mean v1.
-// Drills has a single implementation until a v2 redesign is decided.
 const V2_PAGES = {
   "#daily": DailyPageV2,
   "#tests": TestsPageV2,
+  "#drills": DrillsPageV2,
 };
 
 const SHORTCUTS = [

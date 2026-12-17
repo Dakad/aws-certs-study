@@ -1,6 +1,6 @@
 // Content loading: Markdown question sets, drills, and (dev only) mocks.
 // Content is read at build time with import.meta.glob (restart plan Part 7.1).
-import { parseTest, parseDrills } from "./parse.js";
+import { parseTest, parseDrills, firstTitle } from "./parse.js";
 
 const testModules = import.meta.glob("../../../aws-cloudops/practice/tests/*.md", {
   query: "?raw",
@@ -53,5 +53,10 @@ export function loadMocks() {
 export function loadDrills() {
   return Object.entries(drillModules)
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([path, raw]) => ({ path, id: fileBase(path), drills: parseDrills(raw) }));
+    .map(([path, raw]) => ({
+      path,
+      id: fileBase(path),
+      title: firstTitle(raw),
+      drills: parseDrills(raw),
+    }));
 }
