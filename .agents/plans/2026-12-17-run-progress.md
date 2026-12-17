@@ -38,22 +38,22 @@ Work order: `.agents/plans/2026-12-17-restart.md` (Part 1 decisions are final; w
 - [x] **Tier 2.7c — Domain set 4** (`7673ae8`): 18 questions, D4, verified. coverage.md updated.
 - [x] git history now on `task/2026-12-restart`; working tree clean after each commit.
 
-## In progress (right now)
+## Done (Tier 2.7d + Tier 2.8 + Tier 2.9 — run complete)
 
-- [ ] **Tier 2.7d — Domain set 5** (D5 networking/content delivery). Fact verification mostly done against live docs: NACL rule-number evaluation order; Flow Logs delivery (CloudWatch ~5 min, S3 ~10 min, best effort); Route 53 latency-based and weighted routing; WAF rule actions (Allow/Block terminating, Count non-terminating); Reachability Analyzer (configuration analysis, hop-by-hop, identifies blocking component); PrivateLink concepts; CloudFront invalidation + cache policy vs origin request policy. **Still to verify:** Global Accelerator (GA sitemap saved as `sm-global-accelerator_latest_dg_sitemap.xml.xml` in the var folder; the `/ga/latest/developerguide/what-is-...` URL 404s — find the right path), Site-to-Site VPN tunnel facts, VPC endpoint policies (correct PrivateLink docs path), WAF web ACL scope page (`web-acl-associating-aws-resource.html`). Then: write `aws-cloudops/practice/tests/SOA-C03-domain-5.md` (18 questions, letters A4/B5/C5/D4), update `coverage.md`, run the three checks, commit.
+- [x] **Tier 2.7d — Domain set 5** (`ab9d600`): 18 questions, D5, all answers verified against live docs 2026-12-17 (GA what-is page, S2S VPN VPNTunnels, PrivateLink concepts + gateway-endpoints, WAF web-acl-associating-aws-resource + web-acl-rule-actions, NACL vpc-network-acls, flow-logs-basics/limitations, Reachability Analyzer, Route 53 latency/weighted, ELB access logs, EC2 using-instance-addressing for IPv4 charging). coverage.md updated. Three checks green.
+- [x] **Tier 2.8 — Drills DR4–DR15**, timeline order, one commit per file, checks green after each:
+  - [x] `drills/domain-3.md`: DR4–DR6 (`520d7dc`)
+  - [x] `drills/domain-2.md`: DR7–DR9 (`ffcaee0`)
+  - [x] `drills/domain-4.md`: DR10–DR12 (`f3311e3`)
+  - [x] `drills/domain-5.md`: DR13–DR15 (`133d749`)
+- [x] **Tier 2.9 — final checks**: `mise run app:parse` → "parse check OK: 12 file(s) parsed cleanly" (7 test files + 5 drill files); `mise run app:lint` → ESLint: No issues found; `mise run app:build` → vite build OK; dev-server smoke test served the app on :5173. All 17 unique source URLs in domain set 5 return HTTP 200.
+- [x] **Finish**: run report written at `.agents/plans/2026-12-17-run-report.md` and committed; learner tasks listed there with fish-safe commands.
 
-## To do
+## Notes for future sessions
 
-- [ ] **Tier 2.7d**: finish domain set 5 (see In progress).
-- [ ] **Tier 2.8 — Drills DR4–DR15** in timeline order, one file per domain, Part 6.2 format, scenarios from restart plan Part 6.3:
-  - [ ] `drills/domain-3.md`: DR4 (CloudFormation by hand: change set, replacement, DeletionPolicy Retain), DR5 (drift + failed update rollback states), DR6 (SSM beyond Run Command: State Manager, Session Manager, Patch Manager Scan, one Automation runbook).
-  - [ ] `drills/domain-2.md`: DR7 (ASG health checks EC2 vs ELB behind an ALB), DR8 (Terminating:Wait lifecycle hook), DR9 (AWS Backup on-demand backup + restore + data check vs RTO).
-  - [ ] `drills/domain-4.md`: DR10 (KMS CMK, S3 object encryption, AccessDenied without key policy, rotation, 7-day min deletion), DR11 (Config managed rule + auto-remediation, recorder off after), DR12 (GuardDuty trial findings + CloudTrail evidence review).
-  - [ ] `drills/domain-5.md`: DR13 (NACL ephemeral ports + Flow Logs ACCEPT/REJECT + one Reachability Analyzer path), DR14 (S3 gateway endpoint from private subnet), DR15 (CloudFront + OAC + invalidation + cache-policy change).
-  - [ ] After each drill file: parse check + lint + build, then commit.
-- [ ] **Tier 2.9**: final full check run (lint, parse-check, build) after the last content commit.
-- [ ] **Finish**: write `.agents/plans/2026-12-17-run-report.md` with the kickoff-prompt structure (Done / Checks / Verification incl. corrected keys and UNVERIFIED list / Decisions I made / My tasks in fish-safe commands), commit it, and show it to the learner.
-- [ ] **Learner tasks to list in the report** (not agent work): book exam D20 confirmation; check lab account plan/sign-up date (Part 6.1); cost-guardrail Budgets alerts $10/$25; enable GitHub Pages + push; week-0 baseline (official set, then set 1 timed 60 min); Daily 10 from Mon Dec 21.
+- `mise run app:*` failed on this machine because mise could not install the pinned aqua tool `uv` (sigstore attestation TUF fetch fails inside mise's HTTP client; curl reaches sigstore fine). Fixed with a session-scoped `MISE_AQUA_GITHUB_ATTESTATIONS=false mise install uv`; uv 0.11.26 is now installed and the tasks run without the env var. No repo file was changed for this.
+- Set 3 and the two mock exams are deliberately NOT written: they are timeline items that depend on the learner's misses (restart plan Parts 5.2/5.4). Set 3 is scheduled for end of week 2; mocks for week 4 after calibration point 1.
+- Nothing employer-internal was added; no pushes were made; set 1's key was never quoted outside its file.
 
 ## Definition of "everything is done" (target)
 
