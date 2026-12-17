@@ -3,6 +3,8 @@ import { load, save } from "./lib/store.js";
 import TestsPage from "./pages/TestsPage.jsx";
 import DailyPage from "./pages/DailyPage.jsx";
 import DrillsPage from "./pages/DrillsPage.jsx";
+import DailyPageV2 from "./pages/v2/DailyPage.jsx";
+import TestsPageV2 from "./pages/v2/TestsPage.jsx";
 
 const THEMES = ["midnight", "paper", "aurora", "coffee", "phosphor", "riso"];
 
@@ -11,6 +13,13 @@ const ROUTES = [
   { hash: "#tests", label: "Practice tests", Component: TestsPage },
   { hash: "#drills", label: "Drills", Component: DrillsPage },
 ];
+
+// v2 redesigns live under "#v2/<page>"; legacy hashes ("#daily") mean v1.
+// Drills has a single implementation until a v2 redesign is decided.
+const V2_PAGES = {
+  "#daily": DailyPageV2,
+  "#tests": TestsPageV2,
+};
 
 const SHORTCUTS = [
   ["?", "show / hide this help"],
@@ -22,15 +31,23 @@ const SHORTCUTS = [
   ["r", "reveal the next hidden Find row (drills page)"],
 ];
 
-function normalizeHash(hash) {
-  const found = ROUTES.find(
-    (r) => hash === r.hash || hash.startsWith(r.hash + "/")
-  );
-  return found ? hash : "#daily";
+// Hash shapes: "#v1/daily", "#v2/drills/domain-4/DR12", and legacy
+// "#daily"/"#tests/x" (mapped to v1). Returns { variant, page } where page
+// is the hash without its leading "#" ("daily", "drills/domain-4/DR12").
+function parseHash(hash) {
+  const m = hash.match(/^#(v1|v2)(?:\/([a-z]+))?(?:\/(.*))?$/);
+  if (m) {
+    const variant = m[1];
+    const page = m[2] && ROUTES.some((r) => r.hash === `#${m[2]}`) ? m[2] : "daily";
+    const rest = (m[3] ?? "").replace(/^\/+|\/+$/g, "");
+    return { variant, page: rest ? `${page}/${rest}` : page };
+  }
+  const found = ROUTES.find((r) => hash === r.hash || hash.startsWith(r.hash + "/"));
+  return { variant: "v1", page: found ? hash.slice(1) : "daily" };
 }
 
 export default function App() {
-  const [route, setRoute] = useState(() => normalizeHash(window.location.hash));
+  const [loc, setLoc] = useState(() => parseHash(window.location.hash));
   const [showHelp, setShowHelp] = useState(false);
   const [theme, setTheme] = useState(() => {
     const saved = load("theme", "midnight");
@@ -50,16 +67,18 @@ export default function App() {
   const cycleTheme = () =>
     setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]);
 
+  // Keep the URL canonical: "#v1/daily", "#v2/drills/domain-4/DR12", etc.
   useEffect(() => {
-    const onHash = () => {
-      const next = normalizeHash(window.location.hash);
-      if (next !== window.location.hash) window.location.hash = next;
-      setRoute(next);
-    };
+    const onHash = () => setLoc(parseHash(window.location.hash));
     window.addEventListener("hashchange", onHash);
-    if (!window.location.hash) window.location.hash = "#daily";
+    if (!window.location.hash) window.location.hash = "#v1/daily";
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+
+  useEffect(() => {
+    const canonical = `#${loc.variant}/${loc.page}`;
+    if (canonical !== window.location.hash) window.location.hash = canonical;
+  }, [loc]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -76,9 +95,19 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const Active =
-    ROUTES.find((r) => route === r.hash || route.startsWith(r.hash + "/"))
-      ?.Component ?? DailyPage;
+  const route = ROUTES.find(
+    (r) =>
+      loc.page === r.hash.slice(1) || loc.page.startsWith(r.hash.slice(1) + "/")
+  );
+  const V2Component = loc.variant === "v2" ? V2_PAGES[route?.hash] : undefined;
+  const Active = V2Component ?? route?.Component ?? DailyPage;
+  // Pages parse their own sub-state from this hash ("#drills/domain-4/DR12");
+  // the variant lives in the App-level URL, pages add it back when writing.
+  const pageHash = `#${loc.page}`;
+
+  const switchVariant = (variant) => {
+    window.location.hash = `#${variant}/${route?.hash.slice(1) ?? "daily"}`;
+  };
 
   return (
     <div className="min-h-screen px-[15%] py-4">
@@ -88,10 +117,10 @@ export default function App() {
           {ROUTES.map((r) => (
             <a
               key={r.hash}
-              href={r.hash}
+              href={`#${loc.variant}${r.hash}`}
               className={
                 "rounded px-3 py-1.5 text-sm " +
-                (route === r.hash
+                (route?.hash === r.hash
                   ? "bg-sky-700/50 font-medium"
                   : "text-slate-300 hover:bg-slate-800")
               }
@@ -100,6 +129,14 @@ export default function App() {
             </a>
           ))}
         </nav>
+        <button
+          type="button"
+          className={"btn " + (loc.variant === "v2" ? "btn-primary" : "")}
+          onClick={() => switchVariant(loc.variant === "v1" ? "v2" : "v1")}
+          title="Switch design variant, keeping the current page"
+        >
+          {loc.variant}
+        </button>
         <button
           type="button"
           className="btn"
@@ -118,7 +155,7 @@ export default function App() {
         </button>
       </header>
 
-      <Active route={route} />
+      <Active route={pageHash} variant={loc.variant} />
 
       {showHelp && (
         <div

@@ -233,27 +233,33 @@ function DrillCard({ drill, setActiveControls, addLogEntry }) {
   );
 }
 
-export default function DrillsPage({ route = "" }) {
+export default function DrillsPage({ route = "", variant = "v1" }) {
   const files = loadDrills();
   const [log, setLog] = useState(() => load(LOG_KEY, []));
   const [copied, setCopied] = useState(false);
   const activeControlsRef = useRef(null);
 
-  // Position lives in the URL: "#drills/<file>/<drill>", so reloading and
-  // shared links restore the same domain and open drill. No local persistence.
+  // Position lives in the URL ("#drills/<file>/<drill>", or "#v2/drills/..."
+  // in the v2 variant), so reloading and shared links restore the same domain
+  // and open drill. No local persistence.
   const [, fileSeg, drillSeg] = route.split("/");
 
   // Fall back to the first file when nothing is selected or the segment is gone.
   const current = files.find((f) => f.id === fileSeg) ?? files[0];
   const openDrill = current?.drills?.find((d) => d.id === drillSeg) ?? null;
 
+  const variantPrefix = variant === "v2" ? "#v2" : "";
+
   const selectFile = (id) => {
     if (id === current?.id) return;
-    window.location.hash = `#drills/${id}`;
+    window.location.hash = `${variantPrefix}/drills/${id}`;
   };
 
   const toggleDrill = (id) => {
-    window.location.hash = openDrill?.id === id ? `#drills/${current.id}` : `#drills/${current.id}/${id}`;
+    window.location.hash =
+      openDrill?.id === id
+        ? `${variantPrefix}/drills/${current.id}`
+        : `${variantPrefix}/drills/${current.id}/${id}`;
   };
 
   const setActiveControls = (controls) => {
