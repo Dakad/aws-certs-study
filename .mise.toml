@@ -1,6 +1,23 @@
 [tools]
 uv = "0.11.26"
 "conda:graphviz" = "14.1.2"
+node = "24"
+
+[tasks."app:dev"]
+description = "Run the practice app dev server (includes mocks in dev only)"
+run = "cd app && npm run dev"
+
+[tasks."app:build"]
+description = "Build the practice app for GitHub Pages (mocks excluded)"
+run = "cd app && npm run build"
+
+[tasks."app:lint"]
+description = "Lint the practice app"
+run = "cd app && npm run lint"
+
+[tasks."app:parse"]
+description = "Parse-check the practice test and drill files"
+run = "cd app && npm run parse-check"
 
 [tasks."graph:generate"]
 description = "Generate the relationship atlas and all focused SVG views"
