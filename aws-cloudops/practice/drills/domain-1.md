@@ -5,6 +5,7 @@ These drills train the Domain 1 authoring gap: the learner reads alarms and metr
 **Safety reminder (every drill):** confirm identity with `aws sts get-caller-identity --profile personal-cloudops-lab --region eu-north-1` before mutating; tag every resource `study=soa-c03` and `drill=<id>`; end every drill with the teardown step and its verification. Cost guardrails (Budgets alerts at $10 and $25) must exist before DR1.
 
 ## DR1 (Task 1.1): Make an alarm fire on purpose, then read why (30 min)
+**Labs:** [Lab 01](../../knowledge/labs/01-disposable-alarm-and-iac/README.md)
 
 **Cost:** under $0.05 (one t4g.nano for ~30 minutes plus CloudWatch datapoints). **Setup:** launch one t4g.nano in eu-north-1 with an instance profile that allows cloudwatch:PutMetricData and cloudwatch:SetAlarmState if needed; the alarm watches the instance's own CPUUtilization. **Teardown:** delete the alarm, then terminate the instance; verify with describe calls that nothing remains.
 
@@ -23,6 +24,7 @@ These drills train the Domain 1 authoring gap: the learner reads alarms and metr
 **Good answer:** "The alarm went ALARM after 2 of 3 consecutive 60-second periods exceeded 20% CPU; the History JSON's reasonData names the breaching datapoints and the threshold rule. With missing data treated as breaching, terminating the instance moved the alarm to ALARM via missing data, not via a real measurement — which is why missing-data treatment must match what silence means for that metric."
 
 ## DR2 (Task 1.1): The CloudWatch agent — memory metric, log file, filter, retention (45 min)
+**Labs:** [Lab 01](../../knowledge/labs/01-disposable-alarm-and-iac/README.md)
 
 **Cost:** under $0.05 (same tiny instance as DR1; CloudWatch Logs ingestion is small). **Setup:** reuse the DR1 instance or launch another t4g.nano; install the CloudWatch agent and give its instance role `CloudWatchAgentServerPolicy` (or an equivalent inline policy). **Teardown:** delete the log group and any metric-filter-created alarm; terminate the instance; verify nothing remains.
 
@@ -43,6 +45,7 @@ These drills train the Domain 1 authoring gap: the learner reads alarms and metr
 **Good answer:** "Memory is an OS-level metric the hypervisor cannot see, so only the agent can publish it; the agent authenticates with the instance role, so a missing logs:PutLogEvents permission shows up as AccessDenied in amazon-cloudwatch-agent.log, not in the Console. Retention caps the storage bill; the metric filter turns log lines into a countable metric that alarms like any other."
 
 ## DR3 (Task 1.2): EventBridge → SNS, and a composite alarm (30 min)
+**Labs:** [Lab 01](../../knowledge/labs/01-disposable-alarm-and-iac/README.md)
 
 **Cost:** under $0.05 (SNS email notifications are free-tier friendly at this volume). **Setup:** create an SNS topic and subscribe your email; create an EventBridge rule matching EC2 instance state-change events; reuse a stopped/started instance from DR1 if available, or start/stop one tiny instance. **Teardown:** delete the SNS topic (which removes subscriptions), the rule, and the composite alarm; verify nothing remains.
 

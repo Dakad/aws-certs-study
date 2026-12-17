@@ -5,6 +5,7 @@ These drills train the Domain 3 authoring gap: the learner reads Terraform plans
 **Safety reminder (every drill):** confirm identity with `aws sts get-caller-identity --profile personal-cloudops-lab --region eu-north-1` before mutating; tag every resource `study=soa-c03` and `drill=<id>`; end every drill with the teardown step and its verification. Never create an AWS Organization or Control Tower landing zone in this account. Cost guardrails (Budgets alerts at $10 and $25) must exist before DR4.
 
 ## DR4 (Task 3.1): CloudFormation by hand — change set replacement and DeletionPolicy Retain (45 min)
+**Labs:** [Lab 06](../../knowledge/labs/06-iac-plan-state-and-drift/README.md)
 
 **Cost:** cents (one small S3 bucket plus one security group; the retained bucket costs storage until you delete it). **Setup:** write a two-resource template locally: an `AWS::S3::Bucket` with `DeletionPolicy: Retain` and a globally unique `BucketName`, plus an `AWS::EC2::SecurityGroup` in the default VPC; tag both `study=soa-c03`, `drill=DR4`. **Teardown:** delete the stack, then empty and delete the retained bucket; verify with describe/head calls that nothing remains.
 
@@ -24,6 +25,7 @@ These drills train the Domain 3 authoring gap: the learner reads Terraform plans
 **Good answer:** "The change set marked the bucket for Replacement because its `BucketName` changed — a property CloudFormation cannot change in place — and the `Replacement` section named it with that reason. DeletionPolicy Retain did not protect the old bucket during the replacement, because the docs say the policy applies to stack deletion, not to replacement during updates; it only saved the bucket when I deleted the whole stack. The security group had no policy, so it went with the stack."
 
 ## DR5 (Task 3.1): Drift detection and a failed update's rollback states (30 min)
+**Labs:** [Lab 06](../../knowledge/labs/06-iac-plan-state-and-drift/README.md)
 
 **Cost:** cents (reuse DR4's stack pattern if you kept a template; drift detection itself is not charged). **Setup:** create a small stack (security group plus an S3 bucket, no Retain this time) from a template you control. **Teardown:** delete the stack and any drifted resource you created by hand; verify nothing remains.
 
@@ -44,6 +46,7 @@ These drills train the Domain 3 authoring gap: the learner reads Terraform plans
 **Good answer:** "Drift detection compares the live configuration against the last known good template state and reports per-property differences — here, the ingress rule I added by hand. The failing update walked the stack through UPDATE_ROLLBACK back to the last successful state; the events file is the evidence trail, and UPDATE_ROLLBACK_FAILED would mean even the rollback could not complete, which is when you read the events and use continue-update-rollback."
 
 ## DR6 (Task 3.2): SSM beyond Run Command — State Manager, Session Manager, Patch Manager scan, one Automation runbook (45 min)
+**Labs:** [Lab 06](../../knowledge/labs/06-iac-plan-state-and-drift/README.md)
 
 **Cost:** under $0.10 (one t4g.nano for ~45 minutes; SSM State Manager, Session Manager, and standard Run Command operations are free-tier features — check the account plan per restart plan Part 6.1 first). **Setup:** one t4g.nano running Amazon Linux 2023 (SSM Agent preinstalled) in the default VPC, with an instance profile carrying `AmazonSSMManagedInstanceCore` and tagged `study=soa-c03`, `drill=DR6`. **Teardown:** delete the association and maintenance window, deregister targets, terminate the instance; verify nothing remains.
 

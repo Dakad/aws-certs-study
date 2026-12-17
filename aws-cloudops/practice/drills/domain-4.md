@@ -5,6 +5,7 @@ These drills train the Domain 4 governance gaps from restart plan Part 3.2: KMS 
 **Safety reminder (every drill):** confirm identity with `aws sts get-caller-identity --profile personal-cloudops-lab --region eu-north-1` before mutating; tag every resource `study=soa-c03` and `drill=<id>`; end every drill with the teardown step and its verification. Cost guardrails (Budgets alerts at $10 and $25) must exist before DR10.
 
 ## DR10 (Task 4.2): KMS customer managed key — encryption, AccessDenied without key access, rotation, deletion window (30 min)
+**Labs:** [Lab 03](../../knowledge/labs/03-iam-policy-evaluation/README.md), [Lab 05](../../knowledge/labs/05-data-protection-and-audit/README.md)
 
 **Cost:** a customer managed KMS key is about $1/month (prorated to a few cents for a 30-minute drill), plus KMS request charges. **Setup:** a symmetric customer managed KMS key, an S3 bucket, and one test object. **Teardown:** delete the object, schedule key deletion with the 7-day minimum, and note the key becomes permanently deleted after the waiting period; verify with describe calls.
 
@@ -25,6 +26,7 @@ These drills train the Domain 4 governance gaps from restart plan Part 3.2: KMS 
 **Good answer:** "The CMK encrypts the object, but reading it requires the caller to pass two gates: the identity policy must allow `kms:Decrypt`, and the key policy must permit the principal — the S3-only user failed at the KMS gate with AccessDenied even though its S3 permission was fine. Rotation is transparent and keeps the same key ID/ARN because KMS tracks the backing key material, not the ARN. Deletion is deliberately slow: 7–30 days of pending deletion, cancelable, because deleting a key destroys every ciphertext that depends on it."
 
 ## DR11 (Task 4.1): Config managed rule with automatic remediation, then recorder off (45 min)
+**Labs:** [Lab 05](../../knowledge/labs/05-data-protection-and-audit/README.md)
 
 **Cost:** cents (Config charges per recorded configuration item and per remediation execution; the recorder is off within the hour). **Setup:** enable the AWS Config recorder in eu-north-1 (first-time setup may require the console), one managed rule, and one deliberately non-compliant S3 bucket. **Teardown:** delete the rule and bucket, then stop and delete the Config recorder; verify nothing remains.
 
@@ -45,6 +47,7 @@ These drills train the Domain 4 governance gaps from restart plan Part 3.2: KMS 
 **Good answer:** "A Config rule is an evaluation, not an enforcement: it records that a resource is non-compliant. Automatic remediation closes the loop by running an SSM Automation document when the rule fires — here enabling versioning — and the next evaluation flips the resource to COMPLIANT. The recorder itself is billable per recorded item, so the drill ends with it stopped; leaving a recorder running in a lab account is a standing cost."
 
 ## DR12 (Tasks 4.1/4.2): GuardDuty trial sample findings plus a CloudTrail evidence review (30 min)
+**Labs:** [Lab 05](../../knowledge/labs/05-data-protection-and-audit/README.md)
 
 **Cost:** free (the GuardDuty 30-day free trial the learner confirmed is unused; the detector is deleted at the end so the trial is not left running). **Setup:** enable GuardDuty in eu-north-1, generate sample findings, and review real CloudTrail events from DR10–DR11. **Teardown:** delete the sample findings, then delete the detector; verify nothing remains.
 

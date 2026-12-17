@@ -5,6 +5,7 @@ These drills train the Domain 2 hands-on gap — the largest one in restart plan
 **Safety reminder (every drill):** confirm identity with `aws sts get-caller-identity --profile personal-cloudops-lab --region eu-north-1` before mutating; tag every resource `study=soa-c03` and `drill=<id>`; end every drill with the teardown step and its verification. Cost guardrails (Budgets alerts at $10 and $25) must exist before DR7.
 
 ## DR7 (Task 2.1): ASG health checks — EC2 vs ELB behind an ALB (45 min)
+**Labs:** [Lab 04](../../knowledge/labs/04-recovery-design-and-verified-restore/README.md)
 
 **Cost:** about $0.10 if torn down the same session (two t4g.nano instances plus one ALB for under an hour; the ALB is the main item, roughly $16/month if left running). **Setup:** a launch template (t4g.nano, Amazon Linux 2023, user data that serves a page and registers with the load balancer), an ALB with a target group whose health check hits the served page, and an ASG with desired capacity 2 spread across two Availability Zones. **Teardown:** delete the ASG, then the ALB, target group, and launch template; terminate any instance that outlives the group; verify nothing remains.
 
@@ -24,6 +25,7 @@ These drills train the Domain 2 hands-on gap — the largest one in restart plan
 **Good answer:** "The EC2 health-check type watches EC2 status checks, so an instance with a broken application but healthy status checks is never replaced — ASG only sees the instance-level signal. Turning on ELB health checks makes the group consume the load balancer's target health, so the same broken app triggers a replacement. The ASG replaces unhealthy instances gradually (it waits for replacements to pass health checks before continuing), which is why a whole group of bad targets is not terminated in one instant."
 
 ## DR8 (Task 2.1): Terminating:Wait lifecycle hook (30 min)
+**Labs:** [Lab 04](../../knowledge/labs/04-recovery-design-and-verified-restore/README.md)
 
 **Cost:** cents (reuse DR7's ASG the same day, or recreate it). **Setup:** an ASG like DR7's plus a `Terminating:Wait` lifecycle hook on it. **Teardown:** delete the hook, then the ASG and everything from DR7; verify nothing remains.
 
@@ -43,6 +45,7 @@ These drills train the Domain 2 hands-on gap — the largest one in restart plan
 **Good answer:** "A Terminating:Wait hook pauses the termination workflow: the instance sits in the wait state while your action runs, and Auto Scaling only proceeds when you call complete-lifecycle-action, when the heartbeat timeout expires, or when you abandon. Because termination hooks are best-effort, an abandoned or timed-out hook still lets the instance terminate — so a hook that must run to completion (draining connections, copying logs) needs either a working release path or an instance lifecycle policy for retention."
 
 ## DR9 (Tasks 2.2/2.3): AWS Backup on-demand backup, restore, and a data check against a stated RTO (45 min)
+**Labs:** [Lab 04](../../knowledge/labs/04-recovery-design-and-verified-restore/README.md)
 
 **Cost:** cents (one 1 GiB gp3 volume plus AWS Backup storage for the recovery point; delete the vault at the end). **Setup:** a small EBS volume in eu-north-1 with known test data on it, an AWS Backup vault, and the IAM role AWS Backup uses for backup and restore jobs. **Teardown:** delete the recovery point and the vault, delete the test volume, terminate any instance used to write the data; verify nothing remains.
 

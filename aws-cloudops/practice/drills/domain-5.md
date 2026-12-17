@@ -5,6 +5,7 @@ These drills train the Domain 5 gaps from restart plan Part 3.2: NACL statelessn
 **Safety reminder (every drill):** confirm identity with `aws sts get-caller-identity --profile personal-cloudops-lab --region eu-north-1` before mutating; tag every resource `study=soa-c03` and `drill=<id>`; end every drill with the teardown step and its verification. Do not create a NAT gateway in these drills — the no-NAT constraint is the lesson. Cost guardrails (Budgets alerts at $10 and $25) must exist before DR13.
 
 ## DR13 (Task 5.3): NACL ephemeral ports, Flow Logs ACCEPT/REJECT, and one Reachability Analyzer path (45 min)
+**Labs:** [Lab 02](../../knowledge/labs/02-network-reachability/README.md)
 
 **Cost:** under $0.50 (two t4g.nano instances for ~45 minutes; each Reachability Analyzer analysis run is the main item — check the VPC pricing page's Network Analysis section). **Setup:** a VPC with a public subnet (default NACL) and a private subnet (custom NACL you deliberately break), VPC Flow Logs on the private subnet publishing to CloudWatch Logs, and one instance in each subnet. **Teardown:** delete the flow log, instances, custom NACL, and VPC; verify nothing remains.
 
@@ -25,6 +26,7 @@ These drills train the Domain 5 gaps from restart plan Part 3.2: NACL statelessn
 **Good answer:** "The NACL rejected the return traffic, not the request: the inbound rule allowed TCP 22 in, but because NACLs are stateless, B's response — source port 22 to A's ephemeral port — is a separate outbound evaluation, and without an outbound rule for the ephemeral range it was rejected. The Flow Logs REJECT record is the evidence (srcaddr, dstaddr, srcport, dstport, protocol); Reachability Analyzer names the same blocker from configuration alone, without a single packet. A security group, being stateful, would have allowed the response automatically."
 
 ## DR14 (Task 5.1): S3 gateway endpoint from a private subnet (30 min)
+**Labs:** [Lab 02](../../knowledge/labs/02-network-reachability/README.md)
 
 **Cost:** free (gateway endpoints have no additional charge; reuse DR13's VPC and instances the same day, or recreate the minimal topology). **Setup:** an S3 gateway endpoint for the service `com.amazonaws.<region>.s3` attached to the private subnet's route table. **Teardown:** delete the endpoint, then the DR13 resources; verify nothing remains.
 
@@ -44,6 +46,7 @@ These drills train the Domain 5 gaps from restart plan Part 3.2: NACL statelessn
 **Good answer:** "The gateway endpoint is not a network hop you route around — it is a target in the route table. Adding it inserts a route for the S3 prefix list pointing at `vpce-...`, so S3-bound traffic from the private subnet resolves through the endpoint instead of the public S3 IP space, with no IGW, no NAT, and no additional charge. Deleting the endpoint removes the route, and the private instance loses S3 access immediately — the route table is the evidence of both states."
 
 ## DR15 (Task 5.2): CloudFront with OAC, invalidation, and a cache-policy change (45 min)
+**Labs:** [Lab 02](../../knowledge/labs/02-network-reachability/README.md)
 
 **Cost:** cents (a handful of requests and one invalidation; an enabled distribution with no traffic is essentially free — disable it at teardown). **Setup:** a private S3 bucket, an origin access control (OAC) plus the bucket policy that allows only your distribution, and a CloudFront distribution in front of the bucket. **Teardown:** disable the distribution and wait for it to be disabled, delete it, empty and delete the bucket; verify nothing remains.
 
