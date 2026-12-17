@@ -1,5 +1,7 @@
 # Run progress and handoff — SOA-C03 restart (2026-12-17)
 
+> **Status: DONE — closed 2026-12-17. No agent action pending.** Every item below is checked off; the run's final artifact is `2026-12-17-run-report.md`. This document is retained as the handoff record; do not reopen it. The learner's own to-dos live in that report's "My tasks" section.
+
 Living handoff document. Purpose: any agent or session can continue this work from this file alone, even if the previous context is lost. Update the checkboxes as work progresses; the final artifact of the run is `.agents/plans/2026-12-17-run-report.md` (written at the end, per the kickoff prompt).
 
 ## The goal (restated)

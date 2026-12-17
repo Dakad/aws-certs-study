@@ -1,5 +1,7 @@
 # Run report — SOA-C03 restart (2026-12-17)
 
+> **Status: DONE — final report, closed 2026-12-17. No agent action pending.** The "My tasks (in order)" section is for the learner, not for an agent; the week-0 baseline and the account/cost-guardrail checks are still open for the learner and are tracked in PROGRESS.md.
+
 Autonomous run, two sessions (the first session's work is recorded in `.agents/plans/2026-12-17-run-progress.md` and re-verified here). All work is local on branch `task/2026-12-restart`; nothing was pushed, no GitHub settings were changed, and no AWS command that changes anything was run. Practice set 1's answer key was never quoted outside its own file.
 
 ## Done
