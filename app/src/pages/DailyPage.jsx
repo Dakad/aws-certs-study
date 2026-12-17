@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { loadTests } from "../lib/content.js";
 import { load, save, copyText } from "../lib/store.js";
+import SourceLine from "../components/SourceLine.jsx";
 
 // Daily 10 (restart plan Part 7.3): 10 multiple-choice questions drawn from
 // tests/ only — never from mocks/. Previously missed questions are weighted 3x,
@@ -257,9 +258,7 @@ export default function DailyPage() {
                 </p>
               )}
               {current.key && <p>{current.key.explanation}</p>}
-              {current.key?.source && (
-                <p className="break-all text-xs text-slate-400">Source: {current.key.source}</p>
-              )}
+              {current.key?.source && <SourceLine source={current.key.source} />}
               <button type="button" className="btn btn-primary" onClick={next}>
                 {idx + 1 < drawn.length ? "Next question" : "Finish"}
               </button>

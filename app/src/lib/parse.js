@@ -43,6 +43,14 @@ const LEVEL_RE = /`([a-zA-Z]+)`/;
 const KEY_ENTRY_RE = /^\*\*(\d+)\.\s*(?:([A-D])\.)?\*\*\s*(.*)$/;
 const SOURCE_RE = /^Source:\s*(.*)$/;
 
+// Source lines end with sentence punctuation and some carry two URLs
+// ("url1 and url2"). Pull the bare URLs out so hrefs are never polluted.
+export function sourceUrls(source) {
+  return String(source ?? "")
+    .match(/https?:\/\/\S+/g)
+    ?.map((u) => u.replace(/[.,;:]+$/, "")) ?? [];
+}
+
 // Parse a practice test file into { title, questions, keys }.
 // A question: { n, level, typed, stem (raw lines), options: [{key, text}] }.
 // A key: { n, letter, explanation, domain, source }.

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { loadTests, loadMocks } from "../lib/content.js";
 import { load, save, remove, copyText } from "../lib/store.js";
+import SourceLine from "../components/SourceLine.jsx";
 
 // Renders the raw stem lines of a question: fenced code blocks become <pre>,
 // everything else becomes paragraphs with inline `code` support.
@@ -468,9 +469,7 @@ export default function TestsPage() {
                 {submitted && key && (
                   <div className="rounded bg-slate-800/60 p-2 text-sm">
                     <p>{key.explanation}</p>
-                    {key.source && (
-                      <p className="mt-1 break-all text-xs text-slate-400">Source: {key.source}</p>
-                    )}
+                    {key.source && <SourceLine source={key.source} className="mt-1" />}
                   </div>
                 )}
               </div>

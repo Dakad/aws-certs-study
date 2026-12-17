@@ -57,7 +57,7 @@ export default function App() {
   const Active = ROUTES.find((r) => r.hash === route)?.Component ?? DailyPage;
 
   return (
-    <div className="mx-auto min-h-screen max-w-3xl px-3 py-4 sm:px-4">
+    <div className="min-h-screen px-[15%] py-4">
       <header className="mb-4 flex flex-wrap items-center gap-2">
         <h1 className="mr-auto text-lg font-semibold">SOA-C03 practice</h1>
         <nav className="flex gap-1">
