@@ -67,25 +67,22 @@ export default function App() {
     return THEMES.includes(saved) ? saved : "paper";
   })());
 
-  // Themes are palette overrides in index.css keyed by [data-theme].
+  // Themes are palette overrides in index.css keyed by [data-theme]. The
+  // choice lives in the URL ("?theme=<name>"), like variant/page live in the
+  // hash: shareable links, stable across reloads, updated on every cycle.
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     save("theme", theme);
-  }, [theme]);
-
-  // Consume a one-shot "?theme=" parameter: the choice is persisted above,
-  // so strip it from the address bar without a reload.
-  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (!params.has("theme")) return;
-    params.delete("theme");
-    const qs = params.toString();
-    window.history.replaceState(
-      null,
-      "",
-      window.location.pathname + (qs ? `?${qs}` : "") + window.location.hash
-    );
-  }, []);
+    if (params.get("theme") !== theme) {
+      params.set("theme", theme);
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}?${params.toString()}${window.location.hash}`
+      );
+    }
+  }, [theme]);
 
   const cycleTheme = () =>
     setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]);
