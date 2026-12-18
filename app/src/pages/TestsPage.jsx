@@ -1,6 +1,9 @@
+// DEPRECATED — v1 design. Superseded by ../v2/TestsPage.jsx; scheduled for
+// removal (TODO in AGENTS.md). Do not extend; new app work goes in the v2 page.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { loadTests, loadMocks } from "../lib/content.js";
 import { load, save, remove, copyText } from "../lib/store.js";
+import { migrateAttempt, elapsedOf, bankClock, resumeClock } from "../lib/attemptClock.js";
 import SourceLine from "../components/SourceLine.jsx";
 import NodeLinks from "../components/NodeLinks.jsx";
 
@@ -63,7 +66,16 @@ function Stem({ lines }) {
 }
 
 function emptyAttempt() {
-  return { answers: {}, typedGrades: {}, startedAt: null, submittedAt: null, timeUsedSec: null, timed: false };
+  return {
+    answers: {},
+    typedGrades: {},
+    startedAt: null,
+    submittedAt: null,
+    timeUsedSec: null,
+    timed: false,
+    accumulatedSec: 0,
+    runningSince: null,
+  };
 }
 
 function fmtMin(sec) {
@@ -100,10 +112,14 @@ export default function TestsPage({ route = "" }) {
   const test = all.find((t) => t.id === selectedId) ?? null;
   const storageKey = test ? `test:${test.id}` : null;
 
-  // Load the stored attempt whenever a different test is selected.
+  // Load the stored attempt whenever a different test is selected. Legacy
+  // attempts are migrated to the accumulation clock, and a started, unsubmitted
+  // attempt resumes while the page is open (see lib/attemptClock.js).
   useEffect(() => {
     if (!storageKey) return;
-    setAttempt(load(storageKey, emptyAttempt()));
+    const loaded = resumeClock(migrateAttempt(load(storageKey, emptyAttempt())));
+    setAttempt(loaded);
+    save(storageKey, loaded);
     setConfirmUnanswered(false);
     setMissesOnly(false);
     setCopied(false);
@@ -115,14 +131,10 @@ export default function TestsPage({ route = "" }) {
     if (storageKey) save(storageKey, next);
   };
 
-  // Elapsed time: from first interaction (startedAt) until submit or now.
+  // Elapsed time: banked seconds plus the live segment, frozen at submit.
   // Computed per render — the ticking state below re-renders once a second
   // while a test is open; a memo keyed on `attempt` alone would freeze it.
-  const elapsedSec = attempt.startedAt
-    ? attempt.timeUsedSec !== null
-      ? attempt.timeUsedSec
-      : Math.max(0, Math.floor((Date.now() - attempt.startedAt) / 1000))
-    : 0;
+  const elapsedSec = elapsedOf(attempt);
 
   // Ticking clock while an unsubmitted test is open.
   const [, setTick] = useState(0);
@@ -131,6 +143,35 @@ export default function TestsPage({ route = "" }) {
     const id = window.setInterval(() => setTick((t) => t + 1), 1000);
     return () => window.clearInterval(id);
   }, [test, attempt.submittedAt]);
+
+  // The clock runs only while this page is open and visible: leaving (navigating
+  // away, closing/refreshing the tab, switching tabs) banks the elapsed seconds;
+  // the load effect resumes when the page is open again.
+  const attemptRef = useRef(attempt);
+  useEffect(() => {
+    attemptRef.current = attempt;
+  }, [attempt]);
+
+  useEffect(() => {
+    if (!storageKey) return undefined;
+    const apply = (fn) => {
+      const next = fn(attemptRef.current);
+      if (next === attemptRef.current) return;
+      attemptRef.current = next;
+      setAttempt(next);
+      save(storageKey, next);
+    };
+    const onVisibility = () =>
+      document.visibilityState === "hidden" ? apply(bankClock) : apply(resumeClock);
+    const onPageHide = () => apply(bankClock);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onPageHide);
+      apply(bankClock); // navigating away from the page stops the clock
+    };
+  }, [storageKey]);
 
   const submitted = attempt.submittedAt !== null;
   const locked = submitted && test?.isMock;
@@ -142,7 +183,10 @@ export default function TestsPage({ route = "" }) {
     : 0;
 
   const startTiming = (next) => {
-    if (!next.startedAt) persist({ ...next, startedAt: Date.now() });
+    if (!next.startedAt) {
+      const now = Date.now();
+      persist({ ...next, startedAt: now, runningSince: now });
+    }
   };
 
   const setAnswer = (n, value) => {
@@ -157,10 +201,13 @@ export default function TestsPage({ route = "" }) {
   };
 
   const doSubmit = () => {
-    const elapsed = attempt.startedAt
-      ? Math.max(0, Math.floor((Date.now() - attempt.startedAt) / 1000))
-      : 0;
-    persist({ ...attempt, submittedAt: new Date().toISOString(), timeUsedSec: elapsed });
+    const elapsed = elapsedOf(attempt);
+    persist({
+      ...attempt,
+      submittedAt: new Date().toISOString(),
+      timeUsedSec: elapsed,
+      runningSince: null,
+    });
     setConfirmUnanswered(false);
   };
 
@@ -331,7 +378,10 @@ export default function TestsPage({ route = "" }) {
                   checked={attempt.timed}
                   onChange={(e) => {
                     const next = { ...attempt, timed: e.target.checked };
-                    if (e.target.checked && !next.startedAt) next.startedAt = Date.now();
+                    if (e.target.checked && !next.startedAt) {
+                      next.startedAt = Date.now();
+                      next.runningSince = next.startedAt;
+                    }
                     persist(next);
                   }}
                 />
