@@ -72,6 +72,66 @@ const DOMAIN_LABEL = {
   5: "5 Networking",
 };
 
+// Sidebar/overview entry list: entries are grouped by their containing folder
+// so a concept's sibling docs (01-concepts, 02-aws-addressing, …) sit under a
+// collapsible folder header instead of one flat run. Folders with a single
+// document render as a plain entry, so single-doc concepts are unchanged.
+function EntryList({ list, activeId, onSelect, groupRoot }) {
+  const [collapsed, setCollapsed] = useState(() => new Set());
+  const toggle = (dir) =>
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(dir)) next.delete(dir);
+      else next.add(dir);
+      return next;
+    });
+  const dirs = new Map();
+  for (const e of list) {
+    const dir = e.id.split("/").slice(0, -1).join("/");
+    if (!dirs.has(dir)) dirs.set(dir, []);
+    dirs.get(dir).push(e);
+  }
+  const entryButton = (e) => (
+    <button
+      key={e.id}
+      type="button"
+      className={"btn w-full justify-start " + (activeId === e.id ? "btn-primary" : "")}
+      title={e.path}
+      onClick={() => onSelect(e.id)}
+    >
+      <span className="truncate text-left">{e.title}</span>
+    </button>
+  );
+  return (
+    <div className="flex flex-col gap-1">
+      {[...dirs.entries()].map(([dir, docs]) => {
+        if (docs.length < 2) return entryButton(docs[0]);
+        const open = !collapsed.has(dir);
+        const rel = dir.startsWith(`${groupRoot}/`) ? dir.slice(groupRoot.length + 1) : dir;
+        return (
+          <div key={dir}>
+            <button
+              type="button"
+              className="flex w-full items-baseline gap-2 text-left"
+              aria-expanded={open}
+              onClick={() => toggle(dir)}
+            >
+              <span className="w-3 shrink-0 text-slate-400">{open ? "▾" : "▸"}</span>
+              <span className="mono truncate text-xs text-slate-400">{rel}</span>
+              <span className="text-xs text-slate-500">({docs.length})</span>
+            </button>
+            {open && (
+              <div className="ml-3 flex flex-col gap-1 border-l border-slate-800 pl-2">
+                {docs.map(entryButton)}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function KnowledgePage({ route = "", variant = "v1" }) {
   const entries = useMemo(loadKnowledge, []);
   const [query, setQuery] = useState("");
@@ -96,6 +156,17 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
   const variantPrefix = variant === "v2" ? "#v2" : "#v1";
 
   const matches = useMemo(() => searchKnowledge(query), [query]);
+
+  // Sibling docs: entries sharing the current page's folder. Shown as an
+  // "In this section" row so the numbered docs of a concept (01-concepts,
+  // 02-aws-addressing, …) are one click away without backtracking.
+  const siblings = useMemo(() => {
+    if (!current) return [];
+    const dir = current.id.split("/").slice(0, -1).join("/");
+    return entries.filter(
+      (e) => e.id !== current.id && e.id.split("/").slice(0, -1).join("/") === dir
+    );
+  }, [entries, current]);
   const byGroup = useMemo(() => {
     const grouped = new Map(GROUPS.map((g) => [g.name, []]));
     for (const e of matches) {
@@ -204,19 +275,12 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
                 <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
                   {g.label} ({list.length})
                 </p>
-                <div className="flex flex-col gap-1">
-                  {list.map((e) => (
-                    <button
-                      key={e.id}
-                      type="button"
-                      className={"btn w-full justify-start " + (current?.id === e.id ? "btn-primary" : "")}
-                      title={e.path}
-                      onClick={() => goTo(e.id)}
-                    >
-                      <span className="truncate text-left">{e.title}</span>
-                    </button>
-                  ))}
-                </div>
+                <EntryList
+                  list={list}
+                  activeId={current?.id}
+                  onSelect={goTo}
+                  groupRoot={g.name}
+                />
               </section>
             );
           })}
@@ -257,21 +321,16 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
                     </span>
                   </button>
                   {open && (
-                    <div className="flex flex-col gap-1 border-t border-slate-800 pt-2">
+                    <div className="border-t border-slate-800 pt-2">
                       {list.length === 0 ? (
                         <p className="text-sm text-slate-400">No pages match the search.</p>
                       ) : (
-                        list.map((e) => (
-                          <button
-                            key={e.id}
-                            type="button"
-                            className="btn w-full justify-start"
-                            title={e.path}
-                            onClick={() => goTo(e.id)}
-                          >
-                            <span className="truncate text-left">{e.title}</span>
-                          </button>
-                        ))
+                        <EntryList
+                          list={list}
+                          activeId={current?.id}
+                          onSelect={goTo}
+                          groupRoot={g.name}
+                        />
                       )}
                     </div>
                   )}
@@ -344,6 +403,26 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
                       </li>
                     ))}
                   </ul>
+                </div>
+              )}
+              {siblings.length > 0 && (
+                <div className="text-sm">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    In this section
+                  </p>
+                  <div className="mt-1 flex flex-wrap gap-1.5">
+                    {siblings.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        className="btn"
+                        title={s.path}
+                        onClick={() => goTo(s.id)}
+                      >
+                        {s.title}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
