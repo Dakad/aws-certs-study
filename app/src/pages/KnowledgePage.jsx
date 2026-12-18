@@ -148,7 +148,7 @@ function EntryList({ list, activeId, onSelect, groupRoot }) {
             </button>
             {open && (
               <div className="ml-2 flex flex-col gap-0.5 border-l border-slate-700/60 pl-2">
-                {docs.map(entryButton)}
+                {docs.map((e) => entryButton(e))}
               </div>
             )}
           </div>
