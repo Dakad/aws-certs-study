@@ -140,7 +140,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen px-[15%] py-4">
+    <div className="min-h-screen px-[5%] py-4">
       <header className="mb-4 flex flex-wrap items-center gap-2">
         <h1 className="mr-auto text-lg font-semibold">SOA-C03 practice</h1>
         <nav className="flex gap-1">
