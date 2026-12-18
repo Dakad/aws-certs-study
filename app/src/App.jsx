@@ -67,7 +67,9 @@ export default function App() {
   // Without a hash in the URL, restore the last-used variant from storage.
   const [loc, setLoc] = useState(() => {
     if (!window.location.hash) {
-      return { variant: load("variant", "v1") === "v2" ? "v2" : "v1", page: "daily" };
+      // v2 is the current design; v1 is deprecated (TODO in AGENTS.md) but
+      // stays routable until removed. The stored choice still wins.
+      return { variant: load("variant", "v2") === "v2" ? "v2" : "v1", page: "daily" };
     }
     return parseHash(window.location.hash);
   });
