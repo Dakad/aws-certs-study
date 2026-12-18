@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { loadTests } from "../../lib/content.js";
 import { load, save, copyText } from "../../lib/store.js";
+import { DOMAIN_LABEL } from "../../lib/domains.js";
 import SourceLine from "../../components/SourceLine.jsx";
 import NodeLinks from "../../components/NodeLinks.jsx";
 import Stem from "../../components/Stem.jsx";
@@ -217,12 +218,18 @@ export default function DailyPageV2() {
       {/* Session strip: draw controls + live progress. */}
       <div className="card flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-slate-300">Domains:</span>
+          <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Exam domain
+          </span>
           {domains.map((d) => (
-            <label key={d} className="flex items-center gap-1 text-sm">
-              <input type="checkbox" checked={domainFilter.has(d)} onChange={() => toggleDomain(d)} />
-              D{d}
-            </label>
+            <button
+              key={d}
+              type="button"
+              className={"btn text-xs " + (domainFilter.has(d) ? "btn-primary" : "")}
+              onClick={() => toggleDomain(d)}
+            >
+              {DOMAIN_LABEL[d]}
+            </button>
           ))}
         </div>
         <button type="button" className="btn btn-primary" onClick={newDraw} disabled={!filteredPool.length}>

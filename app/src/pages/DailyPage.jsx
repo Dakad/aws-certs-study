@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { loadTests } from "../lib/content.js";
 import { load, save, copyText } from "../lib/store.js";
+import { DOMAIN_LABEL } from "../lib/domains.js";
 import SourceLine from "../components/SourceLine.jsx";
 import NodeLinks from "../components/NodeLinks.jsx";
 
@@ -191,12 +192,18 @@ export default function DailyPage() {
           often; two right in a row drops a question to 0.5×. History is stored in this browser.
         </p>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-slate-300">Domains:</span>
+          <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Exam domain
+          </span>
           {domains.map((d) => (
-            <label key={d} className="flex items-center gap-1 text-sm">
-              <input type="checkbox" checked={domainFilter.has(d)} onChange={() => toggleDomain(d)} />
-              D{d}
-            </label>
+            <button
+              key={d}
+              type="button"
+              className={"btn text-xs " + (domainFilter.has(d) ? "btn-primary" : "")}
+              onClick={() => toggleDomain(d)}
+            >
+              {DOMAIN_LABEL[d]}
+            </button>
           ))}
           <button type="button" className="btn btn-primary" onClick={newDraw} disabled={!filteredPool.length}>
             New draw

@@ -9,6 +9,7 @@ import {
   resolveLinkTarget,
   resolveNodeId,
 } from "../lib/knowledge.js";
+import { DOMAIN_LABEL } from "../lib/domains.js";
 
 // Knowledge center (plan 2026-12-17-app-knowledge-center): a read-only
 // reference surface over the repo's knowledge graph — tree by group plus
@@ -62,15 +63,6 @@ function remarkGithubAlerts() {
     walk(tree);
   };
 }
-
-// Short labels for the five SOA-C03 domains, for front-matter chips.
-const DOMAIN_LABEL = {
-  1: "1 Monitoring",
-  2: "2 Reliability",
-  3: "3 Deployment",
-  4: "4 Security",
-  5: "5 Networking",
-};
 
 // Stable folder ordering used by both the sidebar and the prev/next footer:
 // a folder's README leads, then the docs in id order.
