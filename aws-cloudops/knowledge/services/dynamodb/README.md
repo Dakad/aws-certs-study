@@ -3,6 +3,13 @@ id: "dynamodb"
 kind: "service"
 domains: [1, 2]
 services: ["dynamodb"]
+related:
+  - relation: "encrypts-with"
+    target: "kms"
+  - relation: "monitored-by"
+    target: "cloudwatch"
+  - relation: "audited-by"
+    target: "cloudtrail"
 sources:
   - title: "DynamoDB throughput capacity"
     url: "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/ProvisionedThroughputIntro.html"
@@ -12,6 +19,10 @@ sources:
     url: "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/global-tables-mrec.html"
   - title: "DynamoDB Metrics and dimensions"
     url: "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/metrics-dimensions.html"
+  - title: "DynamoDB encryption at rest"
+    url: "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/EncryptionAtRest.html"
+  - title: "Logging DynamoDB operations by using AWS CloudTrail"
+    url: "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/logging-using-cloudtrail.html"
   - title: "Gateway endpoints"
     url: "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html"
   - title: "AWS Certified CloudOps Engineer - Associate: Domain 1"
