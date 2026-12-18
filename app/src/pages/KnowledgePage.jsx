@@ -23,6 +23,46 @@ const GROUPS = [
   { name: "labs", label: "Labs", blurb: "hands-on work against real AWS resources" },
 ];
 
+// GitHub-style alerts ("> [!NOTE]", "> [!TIP]", …). remark-gfm does not
+// handle them, so the markers render as literal text. This tiny remark plugin
+// finds a blockquote whose first paragraph starts with a marker, strips the
+// marker, and tags the blockquote via hProperties so the component override
+// below can render a styled alert box. Marker matching is case-insensitive,
+// like GitHub's.
+const ALERT_MARKER = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*/i;
+const ALERT_LABEL = {
+  note: "Note",
+  tip: "Tip",
+  important: "Important",
+  warning: "Warning",
+  caution: "Caution",
+};
+
+function remarkGithubAlerts() {
+  return (tree) => {
+    const walk = (node) => {
+      if (node.type === "blockquote") {
+        const first = node.children[0];
+        if (first?.type === "paragraph") {
+          const text = first.children.find((child) => child.type === "text");
+          const m = text ? ALERT_MARKER.exec(text.value) : null;
+          if (m) {
+            text.value = text.value.slice(m[0].length);
+            if (!text.value.trim()) first.children = first.children.filter((c) => c !== text);
+            node.data = node.data || {};
+            node.data.hProperties = {
+              ...(node.data.hProperties || {}),
+              className: ["gh-alert", `gh-alert-${m[1].toLowerCase()}`],
+            };
+          }
+        }
+      }
+      for (const child of node.children ?? []) walk(child);
+    };
+    walk(tree);
+  };
+}
+
 // Short labels for the five SOA-C03 domains, for front-matter chips.
 const DOMAIN_LABEL = {
   1: "1 Monitoring",
@@ -111,6 +151,19 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
         const child = Array.isArray(props.children) ? props.children[0] : props.children;
         if (child?.props?.className === "mermaid-chart") return child;
         return <pre>{props.children}</pre>;
+      },
+      // Blockquotes tagged by remarkGithubAlerts render as GitHub-style alert
+      // boxes; every other blockquote keeps the default styling.
+      blockquote: (props) => {
+        const cls = String(props.className ?? "");
+        const m = /gh-alert-(note|tip|important|warning|caution)\b/.exec(cls);
+        if (!m) return <blockquote>{props.children}</blockquote>;
+        return (
+          <div className={`knowledge-alert knowledge-alert-${m[1]}`} role="aside">
+            <p className="knowledge-alert-title">{ALERT_LABEL[m[1]]}</p>
+            {props.children}
+          </div>
+        );
       },
     };
   }, [current?.id, variantPrefix]);
@@ -296,7 +349,7 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
             </div>
 
             <div className="card knowledge-body">
-              <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
+              <ReactMarkdown remarkPlugins={[remarkGfm, remarkGithubAlerts]} components={mdComponents}>
                 {bodyMarkdown}
               </ReactMarkdown>
             </div>
