@@ -91,6 +91,13 @@ function EntryList({ list, activeId, onSelect, groupRoot }) {
     if (!dirs.has(dir)) dirs.set(dir, []);
     dirs.get(dir).push(e);
   }
+  // README first within each folder: the folder's overview/lab page leads the
+  // group and satellites (EVIDENCE.md) follow. Stable sort keeps the rest of
+  // the id order.
+  const isReadme = (e) => e.id.endsWith("/README");
+  for (const docs of dirs.values()) {
+    docs.sort((a, b) => (isReadme(b) ? 1 : 0) - (isReadme(a) ? 1 : 0));
+  }
   const entryButton = (e) => (
     <button
       key={e.id}
@@ -127,7 +134,6 @@ function EntryList({ list, activeId, onSelect, groupRoot }) {
             >
               <span className="w-3 shrink-0">{open ? "▾" : "▸"}</span>
               <span className="truncate">{label}</span>
-              <span className="ml-auto shrink-0 text-slate-500">({docs.length})</span>
             </button>
             {open && (
               <div className="ml-2 flex flex-col gap-0.5 border-l border-slate-700/60 pl-2">
