@@ -136,6 +136,13 @@ export function parseTest(markdown) {
     }
   }
 
+  // The trailing "Domain N." tag on an explanation is machine-readable
+  // metadata for the key's domain field (extracted above), not prose: strip it
+  // from what the app displays. The domain itself stays on the key.
+  for (const k of keys) {
+    k.explanation = k.explanation.replace(/\s*Domain \d\.\s*$/, "").trim();
+  }
+
   return { title, questions, keys, keyByN };
 }
 
