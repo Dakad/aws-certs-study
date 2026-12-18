@@ -213,6 +213,19 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
     );
   }, [entries, current]);
 
+  // Docs of the current page's folder in sidebar order (README first), used
+  // for the prev/next footer.
+  const sectionDocs = useMemo(() => {
+    if (!current) return [];
+    const dir = current.id.split("/").slice(0, -1).join("/");
+    return entries
+      .filter((e) => e.id.split("/").slice(0, -1).join("/") === dir)
+      .sort((a, b) => (isReadmeId(b) ? 1 : 0) - (isReadmeId(a) ? 1 : 0));
+  }, [entries, current]);
+  const sectionIdx = current ? sectionDocs.findIndex((e) => e.id === current.id) : -1;
+  const prevDoc = sectionIdx > 0 ? sectionDocs[sectionIdx - 1] : null;
+  const nextDoc = sectionIdx >= 0 && sectionIdx < sectionDocs.length - 1 ? sectionDocs[sectionIdx + 1] : null;
+
   // Keep the active sidebar row visible when the selection changes (shared
   // hash links, prev/next jumps): scroll the sidebar's own scroll box only,
   // never the page.
@@ -521,6 +534,35 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
                 {bodyMarkdown}
               </ReactMarkdown>
             </div>
+
+            {(prevDoc || nextDoc) && (
+              <div className="flex items-stretch justify-between gap-2">
+                {prevDoc ? (
+                  <button
+                    type="button"
+                    className="btn max-w-[45%] justify-start"
+                    title={prevDoc.path}
+                    onClick={() => goTo(prevDoc.id)}
+                  >
+                    <span className="truncate">← {prevDoc.title}</span>
+                  </button>
+                ) : (
+                  <span />
+                )}
+                {nextDoc ? (
+                  <button
+                    type="button"
+                    className="btn max-w-[45%] justify-end"
+                    title={nextDoc.path}
+                    onClick={() => goTo(nextDoc.id)}
+                  >
+                    <span className="truncate">{nextDoc.title} →</span>
+                  </button>
+                ) : (
+                  <span />
+                )}
+              </div>
+            )}
           </>
         )}
 
