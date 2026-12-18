@@ -356,7 +356,7 @@ export default function DailyPageV2() {
                     ? "Right."
                     : `Wrong — the key is ${current.key.letter ?? "?"}.`}
                 </p>
-                <p className="text-slate-300">{current.key.explanation}</p>
+                <p className="whitespace-pre-line text-slate-300">{current.key.explanation}</p>
                 {current.key.source && <SourceLine source={current.key.source} />}
               </div>
             )}

@@ -126,7 +126,10 @@ export function parseTest(markdown) {
         continue;
       }
       if (current && line.trim() !== "" && !src) {
-        current.explanation += " " + line.trim();
+        // Continuation lines keep their newline: renderers show explanations
+        // with whitespace-pre-line, so authors control the layout (one statement
+        // per line for enumerated explanations).
+        current.explanation += "\n" + line.trim();
         const dom = line.match(/Domain (\d)\./);
         if (dom && current.domain === null) current.domain = Number(dom[1]);
       }

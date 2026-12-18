@@ -63,7 +63,10 @@ function QuestionBody({ q, test, chosen, locked, submitted, onChoose, typedGrade
       {q.typed && submitted && (
         <div className="space-y-2">
           <p className="text-sm text-slate-300">
-            Model answer: <span className="text-slate-100">{key?.explanation ?? "—"}</span>
+            Model answer:{" "}
+            <span className="whitespace-pre-line text-slate-100">
+              {key?.explanation ?? "—"}
+            </span>
           </p>
           <p className="text-sm text-slate-400">Grade yourself:</p>
           <div className="flex gap-2">
@@ -82,7 +85,7 @@ function QuestionBody({ q, test, chosen, locked, submitted, onChoose, typedGrade
       )}
       {submitted && key && (
         <div className="rounded bg-slate-800/60 p-2 text-sm">
-          <p>{key.explanation}</p>
+          <p className="whitespace-pre-line">{key.explanation}</p>
           {key.source && <SourceLine source={key.source} className="mt-1" />}
           <NodeLinks fileId={test.id} n={q.n} />
         </div>

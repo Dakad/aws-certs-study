@@ -258,7 +258,10 @@ Source: https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-instance-refre
 **10. A.** When the heartbeat timeout expires (default 3600 seconds for CLI-created hooks; range 30–7200), Auto Scaling applies the hook's Default result: ABANDON terminates the instance immediately on a scale-out hook, CONTINUE lets remaining actions proceed. Domain 2.
 Source: https://docs.aws.amazon.com/autoscaling/ec2/userguide/adding-lifecycle-hooks.html.
 
-**11. A.** Statement 1 is correct (delete marker becomes the current version). Statement 2 is false: versioning is disabled by default and must be explicitly enabled. Statement 3 is correct: an unversioned bucket's expiration lifecycle behavior needs a noncurrent expiration configuration once versioning is on. Domain 2.
+**11. A.** Statement 1 is correct (delete marker becomes the current version).
+Statement 2 is false: versioning is disabled by default and must be explicitly enabled.
+Statement 3 is correct: an unversioned bucket's expiration lifecycle behavior needs a noncurrent expiration configuration once versioning is on.
+Domain 2.
 Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html.
 
 **12. D.** For an alarm-based health check, Route 53 monitors the alarm's data stream rather than the alarm state itself: OK data means the health check is healthy. Domain 2.
@@ -270,14 +273,23 @@ Source: https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-s
 **14. C.** The console cannot set a custom termination policy at creation (the default policy is used); after the group exists you can replace the default with one or more policies applied in order. Domain 2.
 Source: https://docs.aws.amazon.com/autoscaling/ec2/userguide/custom-termination-policy.html.
 
-**15. D.** Statement 1 is correct (ElastiCache Multi-AZ promotes a replica and propagates the primary endpoint DNS). Statement 2 is correct: a Multi-AZ DB *cluster* deployment has two standby DB instances that can serve read traffic. Statement 3 is false: a Multi-AZ DB *instance* deployment's single standby provides failover support only and does not serve read traffic. Domain 2.
+**15. D.** Statement 1 is correct (ElastiCache Multi-AZ promotes a replica and propagates the primary endpoint DNS).
+Statement 2 is correct: a Multi-AZ DB *cluster* deployment has two standby DB instances that can serve read traffic.
+Statement 3 is false: a Multi-AZ DB *instance* deployment's single standby provides failover support only and does not serve read traffic.
+Domain 2.
 Source: https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/AutoFailover.html and https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html.
 
-**16. C.** Statement 1 is correct (last writer wins, whole item). Statement 2 is false: Route 53 health checkers in different locations do not coordinate, so you may see several requests per second followed by quiet periods. Statement 3 is correct (default 300 seconds). Domain 2.
+**16. C.** Statement 1 is correct (last writer wins, whole item).
+Statement 2 is false: Route 53 health checkers in different locations do not coordinate, so you may see several requests per second followed by quiet periods.
+Statement 3 is correct (default 300 seconds).
+Domain 2.
 Source: https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/global-tables-mrec.html, https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html, and https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html.
 
 **17. B.** A Multi-AZ DB *cluster* deployment has two standby DB instances that provide failover support and can also serve read traffic; a Multi-AZ DB *instance* deployment's standby only supports failover and does not serve read traffic. Domain 2.
 Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html.
 
-**18. C.** Statement 1 is correct (scheduled actions adjust desired capacity at specific times). Statement 2 is false: the console cannot set a custom termination policy at creation; the default policy applies until you change it after creation. Statement 3 is correct: instance refresh supports cancel and rollback. Domain 2.
+**18. C.** Statement 1 is correct (scheduled actions adjust desired capacity at specific times).
+Statement 2 is false: the console cannot set a custom termination policy at creation; the default policy applies until you change it after creation.
+Statement 3 is correct: instance refresh supports cancel and rollback.
+Domain 2.
 Source: https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html, https://docs.aws.amazon.com/autoscaling/ec2/userguide/custom-termination-policy.html, and https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-instance-refresh.html.

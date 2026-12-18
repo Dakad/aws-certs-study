@@ -267,17 +267,29 @@ Source: https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securit
 **13. B.** Effective permissions are the logical intersection of what SCPs (and RCPs) allow and what identity-based/resource-based policies allow; SCPs do not affect users or roles in the management account. Domain 4.
 Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html and https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html.
 
-**14. C.** Statement 1 is correct (grants allow, never deny). Statement 2 is false: the key remains the same logical resource with the same properties (ID/ARN). Statement 3 is correct (annual by default for symmetric customer managed keys). Domain 4.
+**14. C.** Statement 1 is correct (grants allow, never deny).
+Statement 2 is false: the key remains the same logical resource with the same properties (ID/ARN).
+Statement 3 is correct (annual by default for symmetric customer managed keys).
+Domain 4.
 Source: https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html and https://docs.aws.amazon.com/kms/latest/developerguide/grants.html.
 
-**15. B.** Statement 1 is correct (an SCP never grants permissions). Statement 2 is false: SCPs do not affect users or roles in the management account. Statement 3 is correct. Domain 4.
+**15. B.** Statement 1 is correct (an SCP never grants permissions).
+Statement 2 is false: SCPs do not affect users or roles in the management account.
+Statement 3 is correct.
+Domain 4.
 Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html and https://docs.aws.amazon.com/config/latest/developerguide/conformance-packs.html.
 
-**16. C.** Statement 1 is correct (Inspector discovers and rescans automatically). Statement 2 is correct (runtime monitoring covers EKS, ECS, EC2 OS-level events). Statement 3 is false: EC2 vulnerability scanning is Inspector's job; Macie focuses on sensitive data in S3. Domain 4.
+**16. C.** Statement 1 is correct (Inspector discovers and rescans automatically).
+Statement 2 is correct (runtime monitoring covers EKS, ECS, EC2 OS-level events).
+Statement 3 is false: EC2 vulnerability scanning is Inspector's job; Macie focuses on sensitive data in S3.
+Domain 4.
 Source: https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html, https://docs.aws.amazon.com/guardduty/latest/ug/protection-plans-overview.html, and https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html.
 
 **17. D.** SCPs set the maximum available permissions for principals in the OU; the effective permissions are the intersection of the SCP allowance and the identity policy. An explicit deny in the SCP path cannot be widened by an identity-policy allow. Domain 4.
 Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html.
 
-**18. D.** Statement 1 is correct (the report includes the first two access keys per user). Statement 2 is false: data events are not logged by default. Statement 3 is correct (OCSF). Domain 4.
+**18. D.** Statement 1 is correct (the report includes the first two access keys per user).
+Statement 2 is false: data events are not logged by default.
+Statement 3 is correct (OCSF).
+Domain 4.
 Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_getting-report.html, https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html, and https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub-v2.html.
