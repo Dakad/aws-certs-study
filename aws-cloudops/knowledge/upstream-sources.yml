@@ -1,13 +1,14 @@
 schema_version: 1
-checked_at: "2026-10-03"
+checked_at: "2026-12-18"
 repository: https://github.com/GabrielAlmeidaFlores/AWS-CloudOps-Engineer-Associate-Doc
-checked_revision: 14fd84dd958b4bf5196f95645fbc6036646cdf3a
+checked_revision: e908a6ffb28c8bc29305c019d68899269c258235
 license:
   status: author-permission-no-license-declared
   evidence:
     - GitHub repository API returned license: null.
     - The checked repository tree contains no LICENSE or COPYING file.
     - Permission to copy was granted directly by the upstream author (GabrielAlmeidaFlores) to the repository owner, reported by the owner on 2026-10-03. No upstream commit, LICENSE file, or other in-repository artifact records this grant.
+    - On 2026-12-18 the repository owner confirmed the same author grant covers the 2026-10-19 revision (e908a6f), including the changed IP addressing and IAM files and the new Systems Manager topic. This remains a user-reported permission, not an upstream license.
   redistribution_decision: copy-authorized-personal-study-use-only
   scope_restriction: personal-study-use-only
   attribution_required: true
@@ -18,73 +19,218 @@ license:
     imports as freely redistributable content. This repository has a GitHub
     remote (git@github.com:Dakad/aws-cloudops-study.git); confirm the author's
     position on publishing before pushing these directories to a public remote.
-copied_revision: 14fd84dd958b4bf5196f95645fbc6036646cdf3a
-last_sync_completed: "2026-10-03"
+copied_revision: e908a6ffb28c8bc29305c019d68899269c258235
+previous_copied_revision: 14fd84dd958b4bf5196f95645fbc6036646cdf3a
+last_sync_completed: "2026-12-18"
 sync_result: copied-authorized
 copy_verification: >-
-  At import, all 16 Markdown files were re-downloaded from the pinned revision
-  and compared by SHA-256; all were byte-identical. During the later flattening,
-  filenames were preserved; the two collection README files were adapted to
-  use local navigation links and distinguish imported notes from graph-native
-  canonical pages, and one link to a topic not present locally was changed to a
-  forward reference. The other 13 files remain unchanged. Per-file outcomes below
-  record which three diverge, with SHA-256 prefixes for both sides so a later sync
-  can tell a local edit from an upstream change. No binary assets or unrelated
-  content imported.
+  2026-12-18 sync at e908a6f (upstream dated 2026-10-19; previously pinned
+  14fd84d, 2026-10-03). Upstream restructured the tree between the two
+  revisions: the top-level directory prefixes were swapped (01-concepts and
+  02-services exchanged positions), so the upstream path of every imported
+  collection changed while the local layout did not. Both imported collections
+  were re-downloaded and compared by SHA-256: every file in both collections
+  changed content upstream (rewrites/expansions plus renumbering), and each
+  gained new sibling files (07-exam-questions.md, 09-hands-on-project.md in
+  both collections). Old-numbering local files (05-exam-traps.md,
+  06-limits-defaults.md, 07-quick-review.md in both collections) were removed
+  as upstream renumbered them; the new files 05-limits-defaults.md,
+  06-quick-review.md, 07-exam-questions.md, 08-exam-traps.md,
+  09-hands-on-project.md were added in their place. The previously locally
+  modified 06-limits-defaults.md and both READMEs are superseded: the dead
+  upstream links they fixed no longer exist upstream (the related-documents
+  sections are now plain-text bullets), so no link fixes were needed; the
+  learner's wording corrections were re-applied where the same patterns
+  reappear (see local_change notes below). The Systems Manager topic (20
+  files) was imported new. Validation after writing: 190 relative Markdown
+  links resolve; 0 dead non-image links; front matter structure verified on
+  all 40 files. Not imported: 43 unique upstream screenshot PNGs referenced by
+  the imported notes (8 iam, 33 ssm, 2 vpc; 63 reference occurrences) and the
+  exam-guide PDF referenced in the SSM README sources (assets/docs/
+  soa-c03-exam-guide.pdf); binary assets are out of sync scope, so those image
+  references dangle locally.
+local_conventions:
+  front_matter: >-
+    Every imported Markdown file carries a locally added front matter block
+    (--- / domains: [N] / ---) that upstream does not have. Local copies will
+    therefore always differ from upstream by these three lines; a future sync
+    must preserve the block, not treat it as an upstream change.
+  binary_assets: >-
+    Upstream screenshot PNGs referenced by imported notes are intentionally not
+    imported; the references dangle locally by design.
+upstream_layout_note: >-
+  As of 2026-10-19 upstream orders the tree as 01-concepts/ then
+  02-services/. Local mapping strips the top-level numeric prefix:
+  01-concepts/... -> knowledge/concepts/..., 02-services/... ->
+  knowledge/services/....
 local_root: aws-cloudops/knowledge
 sources:
   - topic: IP addressing
-    path: 02-concepts/01-networking/01-ip-addressing
-    upstream_path: 02-concepts/01-networking/01-ip-addressing
+    path: 01-concepts/01-networking/01-ip-addressing
+    upstream_path: 01-concepts/01-networking/01-ip-addressing
     local_path: concepts/01-networking/01-ip-addressing
-    url: https://github.com/GabrielAlmeidaFlores/AWS-CloudOps-Engineer-Associate-Doc/tree/14fd84dd958b4bf5196f95645fbc6036646cdf3a/02-concepts/01-networking/01-ip-addressing
+    url: https://github.com/GabrielAlmeidaFlores/AWS-CloudOps-Engineer-Associate-Doc/tree/e908a6ffb28c8bc29305c019d68899269c258235/01-concepts/01-networking/01-ip-addressing
     outcome: copied
     files:
       - path: 01-concepts.md
-        outcome: copied
+        outcome: updated
+        upstream_sha256_prefix: e92c4109235a
       - path: 02-aws-addressing.md
-        outcome: copied
+        outcome: updated
+        upstream_sha256_prefix: fe39dc7ad49a
       - path: 03-troubleshooting.md
-        outcome: copied
+        outcome: updated
+        upstream_sha256_prefix: 9cb66383d703
       - path: 04-comparisons.md
-        outcome: copied
-      - path: 05-exam-traps.md
-        outcome: copied
-      - path: 06-limits-defaults.md
-        outcome: copied-modified
-        local_change: Dead upstream link to ../02-ipv4-ipv6/README.md replaced with prose, because that topic has no local page yet.
-        upstream_sha256_prefix: dcd3ca572c1c
-        local_sha256_prefix: 52546982c53c
-      - path: 07-quick-review.md
-        outcome: copied
+        outcome: updated
+        upstream_sha256_prefix: a2eea633126f
+      - path: 05-limits-defaults.md
+        outcome: added
+        note: Replaces former local 06-limits-defaults.md (upstream renumbering); content expanded upstream.
+        upstream_sha256_prefix: a87c0d9cea03
+      - path: 06-quick-review.md
+        outcome: added
+        note: Replaces former local 07-quick-review.md (upstream renumbering); content changed upstream.
+        upstream_sha256_prefix: 47cbfce5e4b5
+      - path: 07-exam-questions.md
+        outcome: added
+        note: New upstream file; not present at 14fd84d.
+        upstream_sha256_prefix: c17795f5d666
+      - path: 08-exam-traps.md
+        outcome: added
+        note: Replaces former local 05-exam-traps.md (upstream renumbering); content changed upstream.
+        upstream_sha256_prefix: e74ff4a7c8a8
+      - path: 09-hands-on-project.md
+        outcome: added
+        note: New upstream file; not present at 14fd84d.
+        upstream_sha256_prefix: ea48c1033d24
       - path: README.md
-        outcome: copied-modified
-        local_change: Roadmap step numbers removed; dead upstream links to the VPC service page and Domain 5 replaced with one working relative link to the local domain page.
-        upstream_sha256_prefix: 712aedb7312c
-        local_sha256_prefix: 765b7cd053a7
+        outcome: updated-modified
+        local_change: >-
+          Learner correction re-applied: roadmap step numbers removed from the
+          "It precedes VPC" sentence (upstream reintroduced them at this
+          revision).
+        upstream_sha256_prefix: e16733eaede5
   - topic: IAM
-    path: 01-services/13-security-identity-compliance/01-iam
-    upstream_path: 01-services/13-security-identity-compliance/01-iam
+    path: 02-services/13-security-identity-compliance/01-iam
+    upstream_path: 02-services/13-security-identity-compliance/01-iam
     local_path: services/13-security-identity-compliance/01-iam
-    url: https://github.com/GabrielAlmeidaFlores/AWS-CloudOps-Engineer-Associate-Doc/tree/14fd84dd958b4bf5196f95645fbc6036646cdf3a/01-services/13-security-identity-compliance/01-iam
+    url: https://github.com/GabrielAlmeidaFlores/AWS-CloudOps-Engineer-Associate-Doc/tree/e908a6ffb28c8bc29305c019d68899269c258235/02-services/13-security-identity-compliance/01-iam
     outcome: copied
     files:
       - path: 01-concepts.md
-        outcome: copied
+        outcome: updated
+        upstream_sha256_prefix: a131106d825f
       - path: 02-security.md
-        outcome: copied
+        outcome: updated
+        upstream_sha256_prefix: b624f49b4ff4
       - path: 03-troubleshooting.md
-        outcome: copied
+        outcome: updated
+        upstream_sha256_prefix: b23b45cb3d19
       - path: 04-comparisons.md
+        outcome: updated
+        upstream_sha256_prefix: b5a7f33eb254
+      - path: 05-limits-defaults.md
+        outcome: added
+        note: Replaces former local 06-limits-defaults.md (upstream renumbering); content expanded upstream.
+        upstream_sha256_prefix: e244123db855
+      - path: 06-quick-review.md
+        outcome: added
+        note: Replaces former local 07-quick-review.md (upstream renumbering); content changed upstream.
+        upstream_sha256_prefix: 17680b83c2ff
+      - path: 07-exam-questions.md
+        outcome: added
+        note: New upstream file; not present at 14fd84d.
+        upstream_sha256_prefix: 4bcddf226e48
+      - path: 08-exam-traps.md
+        outcome: added
+        note: Replaces former local 05-exam-traps.md (upstream renumbering); content changed upstream.
+        upstream_sha256_prefix: aba223842b24
+      - path: 09-hands-on-project.md
+        outcome: added
+        note: New upstream file; not present at 14fd84d.
+        upstream_sha256_prefix: 4e8f10516285
+      - path: README.md
+        outcome: updated-modified
+        local_change: >-
+          Learner correction re-applied: "canonical documentation lives here"
+          wording replaced with the imported-notes study-reference wording,
+          matching the 2026-10-03 local edit.
+        upstream_sha256_prefix: 5928e3ed1fcc
+  - topic: Systems Manager (SSM)
+    path: 02-services/10-management-governance/15-systems-manager
+    upstream_path: 02-services/10-management-governance/15-systems-manager
+    local_path: services/10-management-governance/15-systems-manager
+    url: https://github.com/GabrielAlmeidaFlores/AWS-CloudOps-Engineer-Associate-Doc/tree/e908a6ffb28c8bc29305c019d68899269c258235/02-services/10-management-governance/15-systems-manager
+    outcome: copied
+    note: >-
+      New topic at e908a6f; expanded upstream on 2026-10-19 ("docs: expand the
+      Systems Manager project into a complete step-by-step"). 33 ssm PNG and 1
+      vpc PNG references are not imported (binary assets out of scope); the
+      README sources section references assets/docs/soa-c03-exam-guide.pdf,
+      which is likewise not imported.
+    files:
+      - path: 01-fundamentals.md
         outcome: copied
-      - path: 05-exam-traps.md
+        upstream_sha256_prefix: 5aa4166787a0
+      - path: 02-node-tools.md
         outcome: copied
-      - path: 06-limits-defaults.md
+        upstream_sha256_prefix: d27dff4cc0ce
+      - path: 03-session-run-state.md
         outcome: copied
-      - path: 07-quick-review.md
+        upstream_sha256_prefix: b6ced31018c8
+      - path: 04-patch-manager.md
         outcome: copied
+        upstream_sha256_prefix: d5139568b77c
+      - path: 05-distributor.md
+        outcome: copied
+        upstream_sha256_prefix: 488a305b421c
+      - path: 06-change-management.md
+        outcome: copied
+        upstream_sha256_prefix: a58e52371cb5
+      - path: 07-parameter-store.md
+        outcome: copied
+        upstream_sha256_prefix: 558deea60be2
+      - path: 08-application-tools.md
+        outcome: copied
+        upstream_sha256_prefix: 8d1c2fa5a682
+      - path: 09-resource-groups.md
+        outcome: copied
+        upstream_sha256_prefix: b711c844accb
+      - path: 10-operations-tools.md
+        outcome: copied
+        upstream_sha256_prefix: 99d7a940e7af
+      - path: 11-monitoring.md
+        outcome: copied
+        upstream_sha256_prefix: 28e0bb3db689
+      - path: 12-troubleshooting.md
+        outcome: copied
+        upstream_sha256_prefix: 7fafecc1f5ed
+      - path: 13-comparisons.md
+        outcome: copied
+        upstream_sha256_prefix: f8725f8abea0
+      - path: 14-limits-defaults.md
+        outcome: copied
+        upstream_sha256_prefix: f1105ce05b56
+      - path: 15-quick-review.md
+        outcome: copied
+        upstream_sha256_prefix: 8fa2f556c3f3
+      - path: 16-tagging.md
+        outcome: copied
+        upstream_sha256_prefix: 31d504cef1bf
+      - path: 17-exam-questions.md
+        outcome: copied
+        upstream_sha256_prefix: 5ea75b480a2c
+      - path: 18-exam-traps.md
+        outcome: copied
+        upstream_sha256_prefix: de3b64b06681
+      - path: 19-hands-on-project.md
+        outcome: copied
+        upstream_sha256_prefix: 8674978b5e9e
       - path: README.md
         outcome: copied-modified
-        local_change: Canonical-home wording changed to state these are imported study notes rather than a graph-native canonical page; three dead upstream links replaced with the local Domain 4 page and the relationships index.
-        upstream_sha256_prefix: 9e98251cd15a
-        local_sha256_prefix: ecae9710362a
+        local_change: >-
+          "The canonical Systems Manager documentation lives here" wording
+          replaced with the imported-notes study-reference wording, consistent
+          with the IAM collection's local convention.
+        upstream_sha256_prefix: 21b6cc865a6b
