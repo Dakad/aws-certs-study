@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { loadDrills } from "../../lib/content.js";
 import { load, save, copyText } from "../../lib/store.js";
 import InlineCode from "../../components/InlineCode.jsx";
@@ -35,56 +35,22 @@ function domainSubtitle(title) {
   return (title ?? "").replace(/^Domain \d+ drills?:\s*/i, "").trim();
 }
 
-function DrillCard({ drill, setActiveControls, addLogEntry, onTimerState }) {
-  const [elapsed, setElapsed] = useState(0);
-  const [running, setRunning] = useState(false);
+// The clock is owned by the page (one timer per drill id, surviving drill
+// switches), so the card receives its elapsed/running state and the control
+// callbacks as props.
+function DrillCard({
+  drill,
+  setActiveControls,
+  addLogEntry,
+  elapsed,
+  running,
+  onToggle,
+  onReset,
+}) {
   const [revealedRows, setRevealedRows] = useState(() => new Set());
   const [showGoodAnswer, setShowGoodAnswer] = useState(false);
   const [rating, setRating] = useState("");
   const [note, setNote] = useState("");
-  const startedRef = useRef(null);
-  const elapsedRef = useRef(0);
-
-  // Timer state for the sidebar nav: running / paused / idle (idle = never
-  // started or reset). Reported on every transition and cleared on unmount so
-  // closing or switching a drill drops its label.
-  const timerState = running ? "running" : elapsed > 0 ? "paused" : "idle";
-  useEffect(() => {
-    onTimerState(drill.id, timerState);
-    return () => onTimerState(drill.id, "idle");
-  }, [drill.id, timerState, onTimerState]);
-
-  useEffect(() => {
-    if (!running) return undefined;
-    const id = window.setInterval(() => {
-      if (startedRef.current !== null) {
-        elapsedRef.current = (Date.now() - startedRef.current) / 1000;
-        setElapsed(elapsedRef.current);
-      }
-    }, 500);
-    return () => window.clearInterval(id);
-  }, [running]);
-
-  const start = () => {
-    if (running) return;
-    startedRef.current = Date.now() - elapsedRef.current * 1000;
-    setRunning(true);
-  };
-  const pause = () => {
-    if (!running) return;
-    if (startedRef.current !== null) {
-      elapsedRef.current = (Date.now() - startedRef.current) / 1000;
-      setElapsed(elapsedRef.current);
-    }
-    startedRef.current = null;
-    setRunning(false);
-  };
-  const reset = () => {
-    startedRef.current = null;
-    elapsedRef.current = 0;
-    setRunning(false);
-    setElapsed(0);
-  };
 
   const revealNextRow = () => {
     setRevealedRows((prev) => {
@@ -103,9 +69,9 @@ function DrillCard({ drill, setActiveControls, addLogEntry, onTimerState }) {
   // mounted. Refreshed after every render so closures stay current.
   useEffect(() => {
     setActiveControls({
-      toggleTimer: () => (running ? pause() : start()),
+      toggleTimer: onToggle,
       revealNextRow,
-      getElapsed: () => elapsedRef.current,
+      getElapsed: () => elapsed,
     });
     return () => setActiveControls(null);
   });
@@ -114,7 +80,7 @@ function DrillCard({ drill, setActiveControls, addLogEntry, onTimerState }) {
     addLogEntry({
       date: new Date().toISOString().slice(0, 10),
       drillId: drill.id,
-      seconds: Math.round(elapsedRef.current),
+      seconds: Math.round(elapsed),
       rating,
       note,
     });
@@ -142,10 +108,10 @@ function DrillCard({ drill, setActiveControls, addLogEntry, onTimerState }) {
             {fmtClock(elapsed)} / {drill.minutes} min
             {overrun ? ` (+${fmtClock(elapsed - drill.minutes * 60)} over)` : ""}
           </span>
-          <button type="button" className="btn btn-primary" onClick={running ? pause : start}>
+          <button type="button" className="btn btn-primary" onClick={onToggle}>
             {running ? "Pause" : elapsed > 0 ? "Resume" : "Start"}
           </button>
-          <button type="button" className="btn" onClick={reset}>
+          <button type="button" className="btn" onClick={onReset}>
             Reset
           </button>
         </div>
@@ -317,18 +283,43 @@ export default function DrillsPageV2({ route = "" }) {
     activeControlsRef.current = controls;
   };
 
-  // Live timer state per drill id, fed by DrillCard; absent = idle.
-  const [timerState, setTimerState] = useState({});
-  const onTimerState = useCallback((id, state) => {
-    setTimerState((prev) => {
-      const next = state === "idle" ? undefined : state;
-      if (prev[id] === next) return prev;
-      const copy = { ...prev };
-      if (next === undefined) delete copy[id];
-      else copy[id] = next;
-      return copy;
+  // One timer per drill id, owned here: a running clock survives selecting
+  // another drill, and the sidebar marks exactly the drills whose clock is
+  // live (running) or held (paused with elapsed > 0).
+  const [timers, setTimers] = useState({});
+  const [, setTimerTick] = useState(0);
+  const anyRunning = Object.values(timers).some((t) => t.running);
+  useEffect(() => {
+    if (!anyRunning) return undefined;
+    const id = window.setInterval(() => setTimerTick((n) => n + 1), 500);
+    return () => window.clearInterval(id);
+  }, [anyRunning]);
+  const liveElapsed = (id) => {
+    const t = timers[id];
+    if (!t) return 0;
+    return t.running ? Math.max(0, (Date.now() - t.startedAt) / 1000) : t.elapsed;
+  };
+  const startTimer = (id) =>
+    setTimers((prev) => {
+      const cur = prev[id];
+      if (cur?.running) return prev;
+      return {
+        ...prev,
+        [id]: { elapsed: 0, running: true, startedAt: Date.now() - (cur?.elapsed ?? 0) * 1000 },
+      };
     });
-  }, []);
+  const pauseTimer = (id) =>
+    setTimers((prev) => {
+      const cur = prev[id];
+      if (!cur?.running) return prev;
+      return {
+        ...prev,
+        [id]: { elapsed: (Date.now() - cur.startedAt) / 1000, running: false, startedAt: null },
+      };
+    });
+  const toggleTimer = (id) => (timers[id]?.running ? pauseTimer(id) : startTimer(id));
+  const resetTimer = (id) =>
+    setTimers((prev) => ({ ...prev, [id]: { elapsed: 0, running: false, startedAt: null } }));
 
   const addLogEntry = (entry) => {
     setLog((prev) => {
@@ -432,10 +423,10 @@ export default function DrillsPageV2({ route = "" }) {
                     </span>
                     <span className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
                       {drill.task} · {drill.minutes} min
-                      {timerState[drill.id] === "running" && (
+                      {timers[drill.id]?.running && (
                         <span className="text-rose-400">● Active</span>
                       )}
-                      {timerState[drill.id] === "paused" && (
+                      {!timers[drill.id]?.running && (timers[drill.id]?.elapsed ?? 0) > 0 && (
                         <span className="text-amber-400">● Paused</span>
                       )}
                       {rating && <span className={RATING_CLASS[rating]}>last: {rating}</span>}
@@ -454,7 +445,10 @@ export default function DrillsPageV2({ route = "" }) {
             <DrillCard
               drill={openDrill}
               setActiveControls={setActiveControls}
-              onTimerState={onTimerState}
+              elapsed={liveElapsed(openDrill.id)}
+              running={Boolean(timers[openDrill.id]?.running)}
+              onToggle={() => toggleTimer(openDrill.id)}
+              onReset={() => resetTimer(openDrill.id)}
               addLogEntry={addLogEntry}
             />
           ) : (
