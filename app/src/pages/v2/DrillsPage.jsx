@@ -27,6 +27,46 @@ function fmtClock(sec) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
+// Timer-map helpers for the leave/return semantics: bankRunning freezes every
+// running clock and marks it leftRunning; resumeLeft restarts the clocks marked
+// leftRunning from their banked elapsed. A user Pause never sets leftRunning,
+// so a deliberate pause stays paused across reloads.
+function bankRunning(map) {
+  let changed = false;
+  const next = { ...map };
+  for (const id of Object.keys(next)) {
+    const t = next[id];
+    if (t?.running) {
+      next[id] = {
+        elapsed: (Date.now() - t.startedAt) / 1000,
+        running: false,
+        startedAt: null,
+        leftRunning: true,
+      };
+      changed = true;
+    }
+  }
+  return changed ? next : map;
+}
+
+function resumeLeft(map) {
+  let changed = false;
+  const next = { ...map };
+  for (const id of Object.keys(next)) {
+    const t = next[id];
+    if (t?.leftRunning) {
+      next[id] = {
+        ...t,
+        running: true,
+        startedAt: Date.now() - (t.elapsed ?? 0) * 1000,
+        leftRunning: false,
+      };
+      changed = true;
+    }
+  }
+  return changed ? next : map;
+}
+
 function fileLabel(id) {
   // "domain-1" -> "Domain 1"
   return id.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -297,28 +337,27 @@ export default function DrillsPageV2({ route = "" }) {
 
   // One timer per drill id, owned here: a running clock survives selecting
   // another drill, and the sidebar marks exactly the drills whose clock is
-  // live (running) or held (paused with elapsed > 0). Persisted, so a reload
-  // resumes it: a running clock keeps its stored startedAt (wall-clock, same
-  // semantics as the test timer), a paused one keeps its elapsed seconds.
+  // live (running) or held (paused with elapsed > 0). Persisted, and — like
+  // the test timer — the clock only counts while this page is open and
+  // visible: leaving banks the running segment, returning resumes it.
   // Invariant: only one clock runs at a time — starting a drill holds any
   // other running clock, so two drills are never "Active" together.
   const [timers, setTimers] = useState(() => {
-    const stored = load(TIMERS_KEY, {});
-    // Enforce the invariant on load too, in case an older session stored
-    // several running clocks: keep the most recently started one.
-    const runningIds = Object.keys(stored).filter((id) => stored[id]?.running);
-    if (runningIds.length > 1) {
-      const keep = runningIds.reduce((a, b) =>
-        (stored[a].startedAt ?? 0) >= (stored[b].startedAt ?? 0) ? a : b
-      );
-      for (const id of runningIds) {
-        if (id !== keep) {
-          stored[id] = {
-            elapsed: (Date.now() - stored[id].startedAt) / 1000,
-            running: false,
-            startedAt: null,
-          };
-        }
+    // Older sessions could store a running clock: bank it and remember that it
+    // was live when the page was left. Enforce the one-clock invariant among
+    // anything marked live: keep the most recently started one.
+    const storedRaw = load(TIMERS_KEY, {});
+    const liveIds = Object.keys(storedRaw).filter((id) => storedRaw[id]?.running);
+    const keep =
+      liveIds.length > 1
+        ? liveIds.reduce((a, b) =>
+            (storedRaw[a].startedAt ?? 0) >= (storedRaw[b].startedAt ?? 0) ? a : b
+          )
+        : liveIds[0] ?? null;
+    let stored = bankRunning(storedRaw);
+    if (keep) {
+      for (const id of liveIds) {
+        if (id !== keep) stored[id] = { ...stored[id], leftRunning: false };
       }
     }
     return stored;
@@ -326,6 +365,26 @@ export default function DrillsPageV2({ route = "" }) {
   useEffect(() => {
     save(TIMERS_KEY, timers);
   }, [timers]);
+  // A clock that was live when the page was last left resumes on return.
+  useEffect(() => {
+    setTimers((prev) => resumeLeft(prev));
+  }, []);
+  // Leaving the page (navigation, tab close, tab switch) stops the clock; the
+  // visibility handler banks on hide and resumes on show.
+  useEffect(() => {
+    const onVisibility = () =>
+      document.visibilityState === "hidden"
+        ? setTimers((prev) => bankRunning(prev))
+        : setTimers((prev) => resumeLeft(prev));
+    const onPageHide = () => setTimers((prev) => bankRunning(prev));
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onPageHide);
+      setTimers((prev) => bankRunning(prev)); // navigating away stops the clock
+    };
+  }, []);
   const [, setTimerTick] = useState(0);
   const anyRunning = Object.values(timers).some((t) => t.running);
   useEffect(() => {
@@ -352,10 +411,16 @@ export default function DrillsPageV2({ route = "" }) {
             elapsed: (Date.now() - t.startedAt) / 1000,
             running: false,
             startedAt: null,
+            leftRunning: false,
           };
         }
       }
-      next[id] = { elapsed: 0, running: true, startedAt: Date.now() - (cur?.elapsed ?? 0) * 1000 };
+      next[id] = {
+        elapsed: 0,
+        running: true,
+        startedAt: Date.now() - (cur?.elapsed ?? 0) * 1000,
+        leftRunning: false,
+      };
       return next;
     });
   const pauseTimer = (id) =>
@@ -364,12 +429,20 @@ export default function DrillsPageV2({ route = "" }) {
       if (!cur?.running) return prev;
       return {
         ...prev,
-        [id]: { elapsed: (Date.now() - cur.startedAt) / 1000, running: false, startedAt: null },
+        [id]: {
+          elapsed: (Date.now() - cur.startedAt) / 1000,
+          running: false,
+          startedAt: null,
+          leftRunning: false,
+        },
       };
     });
   const toggleTimer = (id) => (timers[id]?.running ? pauseTimer(id) : startTimer(id));
   const resetTimer = (id) =>
-    setTimers((prev) => ({ ...prev, [id]: { elapsed: 0, running: false, startedAt: null } }));
+    setTimers((prev) => ({
+      ...prev,
+      [id]: { elapsed: 0, running: false, startedAt: null, leftRunning: false },
+    }));
 
   const addLogEntry = (entry) => {
     setLog((prev) => {
