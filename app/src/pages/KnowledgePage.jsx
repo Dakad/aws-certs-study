@@ -112,9 +112,30 @@ function EntryList({ list, activeId, onSelect, groupRoot }) {
       {e.title}
     </button>
   );
+  // The group's own README (concepts/README, …) is the section index, not a
+  // peer page: pin it as the first row, relabeled "<group> overview" so it
+  // does not read as a duplicate of the group header.
+  const overviewLabel = groupRoot.charAt(0).toUpperCase() + groupRoot.slice(1);
+  const overviewRows = (dirs.get(groupRoot) ?? []).map((e) => (
+    <button
+      key={e.id}
+      type="button"
+      className={
+        "block w-full truncate rounded px-2 py-1 text-left text-sm italic text-slate-400 hover:bg-slate-800/70 " +
+        (activeId === e.id ? "bg-slate-800 font-medium text-sky-400" : "")
+      }
+      title={e.path}
+      onClick={() => onSelect(e.id)}
+    >
+      {overviewLabel} overview
+    </button>
+  ));
   return (
     <div className="flex flex-col gap-0.5">
-      {[...dirs.entries()].map(([dir, docs]) => {
+      {overviewRows}
+      {[...dirs.entries()]
+        .filter(([dir]) => dir !== groupRoot)
+        .map(([dir, docs]) => {
         if (docs.length < 2) return entryButton(docs[0]);
         const open = !collapsed.has(dir);
         const rel = dir.startsWith(`${groupRoot}/`) ? dir.slice(groupRoot.length + 1) : dir;
