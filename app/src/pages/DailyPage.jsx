@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { loadTests } from "../lib/content.js";
 import { load, save, copyText } from "../lib/store.js";
 import SourceLine from "../components/SourceLine.jsx";
+import NodeLinks from "../components/NodeLinks.jsx";
 
 // Daily 10 (restart plan Part 7.3): 10 multiple-choice questions drawn from
 // tests/ only — never from mocks/. Previously missed questions are weighted 3x,
@@ -292,6 +293,7 @@ export default function DailyPage() {
                   <li key={p.id}>
                     {p.fileTitle} Q{p.q.n}
                     {p.domain ? ` (Domain ${p.domain})` : ""}
+                    <NodeLinks fileId={p.fileId} n={p.q.n} />
                   </li>
                 ))}
               </ul>

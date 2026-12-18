@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { loadTests, loadMocks } from "../../lib/content.js";
 import { load, save, remove, copyText } from "../../lib/store.js";
 import SourceLine from "../../components/SourceLine.jsx";
+import NodeLinks from "../../components/NodeLinks.jsx";
 import Stem from "../../components/Stem.jsx";
 import OptionList from "../../components/OptionList.jsx";
 
@@ -67,6 +68,7 @@ function QuestionBody({ q, test, chosen, locked, submitted, onChoose, typedGrade
         <div className="rounded bg-slate-800/60 p-2 text-sm">
           <p>{key.explanation}</p>
           {key.source && <SourceLine source={key.source} className="mt-1" />}
+          <NodeLinks fileId={test.id} n={q.n} />
         </div>
       )}
     </div>

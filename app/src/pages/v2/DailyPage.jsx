@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { loadTests } from "../../lib/content.js";
 import { load, save, copyText } from "../../lib/store.js";
 import SourceLine from "../../components/SourceLine.jsx";
+import NodeLinks from "../../components/NodeLinks.jsx";
 import Stem from "../../components/Stem.jsx";
 import OptionList from "../../components/OptionList.jsx";
 
@@ -360,6 +361,7 @@ export default function DailyPageV2() {
                   <li key={p.id}>
                     {p.fileTitle} Q{p.q.n}
                     {p.domain ? ` (Domain ${p.domain})` : ""}
+                    <NodeLinks fileId={p.fileId} n={p.q.n} />
                   </li>
                 ))}
               </ul>

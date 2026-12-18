@@ -5,7 +5,9 @@
 // 4 options or without a key letter (typed questions have neither), if a
 // question has no key entry, if a key entry lacks a Source line that is a real
 // docs.aws.amazon.com URL or UNVERIFIED, or if any drill heading does not match
-// the app's heading regex.
+// the app's heading regex, or if the coverage.md question → knowledge node
+// mapping references an unknown node id or a question number that does not
+// exist in its set.
 //
 // Run: node scripts/parse-check.mjs   (or: mise run app:parse)
 
@@ -99,6 +101,51 @@ function checkDrillFile(file) {
     ids.add(d.id);
     if (!d.steps.length) problems.push(`${rel}: ${d.id} has no numbered steps`);
     if (!d.goodAnswer) problems.push(`${rel}: ${d.id} has no "Good answer"`);
+  }
+}
+
+// Question → knowledge node mapping (plan 2026-12-18-quiz-node-links): every
+// node id must exist as a front-matter id in the knowledge graph, and every
+// question id must resolve to a real question number in its set file. A "—"
+// cell is a recorded coverage gap, not a link.
+const knowledgeDir = join(here, "..", "..", "aws-cloudops", "knowledge");
+const nodeIds = new Set();
+function walkKnowledge(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name !== ".terraform") walkKnowledge(p);
+    } else if (entry.name.endsWith(".md")) {
+      const head = readFileSync(p, "utf8").split(/\r?\n/).slice(0, 20).join("\n");
+      const m = head.match(/^id:\s*["']?([\w-]+)["']?\s*$/m);
+      if (m) nodeIds.add(m[1]);
+    }
+  }
+}
+if (existsSync(knowledgeDir)) walkKnowledge(knowledgeDir);
+
+const setMaxQ = new Map();
+for (const file of listMd(testsDir)) {
+  const base = file.slice(file.lastIndexOf("/") + 1, -".md".length);
+  const m = base.match(/^SOA-C03-(domain|practice)-(\d+)$/);
+  if (!m) continue;
+  setMaxQ.set((m[1] === "domain" ? "D" : "S") + m[2], parseTest(readFileSync(file, "utf8")).questions.length);
+}
+const coverageFile = join(practice, "coverage.md");
+if (existsSync(coverageFile)) {
+  const rel = coverageFile.slice(here.length + 1);
+  const raw = readFileSync(coverageFile, "utf8");
+  const re = /^\|\s*([SD])(\d+):(\d+)\s*\|\s*([^|]*?)\s*\|\s*$/gm;
+  let m;
+  while ((m = re.exec(raw))) {
+    const set = m[1] + m[2];
+    const qn = Number(m[3]);
+    const maxQ = setMaxQ.get(set);
+    if (maxQ === undefined) problems.push(`${rel}: ${set} is not a known question set`);
+    else if (qn < 1 || qn > maxQ) problems.push(`${rel}: ${set}:${qn} has no question ${qn} (set has ${maxQ})`);
+    for (const node of m[4].split(",").map((s) => s.trim()).filter((s) => s !== "" && s !== "—")) {
+      if (!nodeIds.has(node)) problems.push(`${rel}: ${set}:${qn} references unknown node id "${node}"`);
+    }
   }
 }
 
