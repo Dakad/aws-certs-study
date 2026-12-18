@@ -14,7 +14,7 @@ The [knowledge graph](aws-cloudops/knowledge/README.md) connects canonical AWS s
 
 Repo-local agent guidance is indexed in [`.agents/skills/`](.agents/skills/README.md): dedicated skills cover tutoring, knowledge-graph maintenance, original quiz authoring, and safe CLI/Console/OpenTofu labs.
 
-Practice tests, drills and the practice app live in [aws-cloudops/practice/](aws-cloudops/practice/README.md) and [app/](app/): verified original question sets, hands-on drills, and a local web app (`mise run app:dev`) for timed tests, the Daily 10, and drills. Progress is logged per device in browser storage; set results are recorded in the "Practice results" table of [PROGRESS.md](PROGRESS.md).
+Practice tests, drills and the practice app live in [aws-cloudops/practice/](aws-cloudops/practice/README.md) and [app/](app/): verified original question sets, hands-on drills, and a local web app (`mise run app:dev`) for timed tests, the Daily 10, and drills. The app carries four color themes (paper, coffee, phosphor, riso); a screenshot gallery of the v2 pages lives in [app/screenshots/](app/screenshots/). Progress is logged per device in browser storage; set results are recorded in the "Practice results" table of [PROGRESS.md](PROGRESS.md).
 
 An [imported third-party quiz collection](assets/quiz-banks/imported/jgyy-awsquiz/README.md) is also available. Its Cloud Practitioner and AI Practitioner questions are kept separate from SOA-C03 study content.
 
