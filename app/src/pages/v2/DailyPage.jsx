@@ -15,6 +15,8 @@ import OptionList from "../../components/OptionList.jsx";
 
 const HISTORY_KEY = "daily-history";
 const SESSION_KEY = "daily-session";
+// Persisted domain-filter choice, shared with the v1 variant via the same key.
+const DOMAINS_KEY = "daily-domains";
 
 function questionId(fileId, n) {
   return `${fileId}:${n}`;
@@ -76,7 +78,10 @@ export default function DailyPageV2() {
   }, [tests]);
 
   const [history, setHistory] = useState(() => load(HISTORY_KEY, {}));
-  const [domainFilter, setDomainFilter] = useState(() => new Set());
+  const [domainFilter, setDomainFilter] = useState(() => {
+    const v = load(DOMAINS_KEY, []);
+    return new Set(Array.isArray(v) ? v : []);
+  });
   const [drawn, setDrawn] = useState([]);
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState({});
@@ -234,6 +239,11 @@ export default function DailyPageV2() {
       return nextSet;
     });
   };
+
+  // Persist the filter choice across reloads (shared with the other variant).
+  useEffect(() => {
+    save(DOMAINS_KEY, [...domainFilter].sort((a, b) => a - b));
+  }, [domainFilter]);
 
   const inProgress = drawn.length > 0 && !finished;
 
