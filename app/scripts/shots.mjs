@@ -5,13 +5,14 @@
 // CHROME_PATH.
 //
 // Targets (optional, repeatable):
-//   app route   "tests", "v2/tests", "#v2/drills" — captured from the dev
-//               server (APP_URL, default http://localhost:5173/) once per
-//               theme in --themes. A route without a variant prefix is
-//               treated as v2 (the app maps bare legacy hashes to v1).
-//   full URL    "https://host/#v2/tests" — captured as given; a theme is
+//   app route   "tests", "#drills", "drills/domain-4/DR12" — captured from
+//               the dev server (APP_URL, default http://localhost:5173/)
+//               once per theme in --themes. The bare hash is the canonical
+//               form; retired "#v1/…"/"#v2/…" prefixed targets still parse
+//               and are normalized to the bare form here.
+//   full URL    "https://host/#tests" — captured as given; a theme is
 //               appended (?theme=…) only when the URL carries none.
-// With no targets, the five v2 pages are captured.
+// With no targets, the five app pages are captured.
 //
 // Usage: mise run app:shots -- [targets…] [--themes a,b] [--out DIR] [--url URL]
 //   or: node scripts/shots.mjs [same args]   (dev server must run for routes)
@@ -22,8 +23,9 @@ import { fileURLToPath } from "node:url";
 
 const USAGE = `usage: node scripts/shots.mjs [targets…] [options]
 
-targets:  app route ("tests", "v2/tests") captured from the dev server once
-          per theme; or a full URL ("https://host/#v2/tests") captured as given
+targets:  app route ("tests", "drills/domain-4/DR12") captured from the dev
+          server once per theme; or a full URL ("https://host/#tests")
+          captured as given
 options:
   --themes a,b   themes to capture (default: phosphor,riso; env THEMES)
   --out DIR      output directory (default: app/screenshots; env SHOTS_OUT)
@@ -50,7 +52,7 @@ if (!themes.length) themes = ["phosphor"];
 mkdirSync(out, { recursive: true });
 
 // Per-page interaction scripts: each leaves a visible interaction state behind.
-// Keyed by the page segment of a "#v2/<page>" route.
+// Keyed by the page segment of a "#<page>" route.
 const acts = {
   // Home: select a future week (W8 = exam week) so the selection state shows.
   home: async (page) => {
@@ -94,19 +96,20 @@ const acts = {
   },
 };
 
-// The five v2 pages, in gallery order.
+// The five app pages, in gallery order.
 const PAGES = [
-  { key: "home", hash: "#v2/home", fullPage: true },
-  { key: "tests", hash: "#v2/tests" },
-  { key: "drills", hash: "#v2/drills" },
-  { key: "daily", hash: "#v2/daily" },
-  { key: "knowledge", hash: "#v2/knowledge" },
+  { key: "home", hash: "#home", fullPage: true },
+  { key: "tests", hash: "#tests" },
+  { key: "drills", hash: "#drills" },
+  { key: "daily", hash: "#daily" },
+  { key: "knowledge", hash: "#knowledge" },
 ];
 
 const sanitize = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "page";
 
-// "#v2/home", "#v2/drills/domain-4/DR12" → the page segment used as act key.
-const pageKeyOf = (hash) => hash.split("/")[1] ?? "";
+// "#home", "#drills/domain-4/DR12", or a retired "#v1/…"/"#v2/…" form →
+// the page segment used as act key.
+const pageKeyOf = (hash) => hash.replace(/^#(v1|v2)\//, "#").split("/")[0].slice(1);
 
 // Build the capture list from targets (or the default gallery).
 const jobs = [];
@@ -124,10 +127,10 @@ if (targets.length) {
         });
       }
     } else {
-      // App route: bare routes mean the current design (v2); the app itself
-      // maps bare legacy hashes ("#tests") to v1, so we add the prefix here.
+      // App route: bare hash is the canonical form; retired "#v1/…"/"#v2/…"
+      // prefixed targets are normalized so they still resolve and name well.
       let hash = t.startsWith("#") ? t : `#${t}`;
-      if (!/^#(v1|v2)\//.test(hash)) hash = hash.replace(/^#/, "#v2/");
+      hash = hash.replace(/^#(v1|v2)\//, "#");
       const key = pageKeyOf(hash);
       for (const th of themes) {
         jobs.push({ name: `${th}-${acts[key] ? key : sanitize(hash)}`, url: `${base}?theme=${th}${hash}`, act: acts[key] });

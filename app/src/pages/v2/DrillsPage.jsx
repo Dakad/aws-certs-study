@@ -312,7 +312,7 @@ export default function DrillsPageV2({ route = "" }) {
   const [copied, setCopied] = useState(false);
   const activeControlsRef = useRef(null);
 
-  // Position lives in the URL ("#v2/drills/<file>/<drill>"), so reloading and
+  // Position lives in the URL ("#drills/<file>/<drill>"), so reloading and
   // shared links restore the same domain and open drill. No local persistence.
   const [, fileSeg, drillSeg] = route.split("/");
 
@@ -321,14 +321,14 @@ export default function DrillsPageV2({ route = "" }) {
 
   const selectFile = (id) => {
     if (id === current?.id) return;
-    window.location.hash = `#v2/drills/${id}`;
+    window.location.hash = `#drills/${id}`;
   };
 
   const toggleDrill = (id) => {
     window.location.hash =
       openDrill?.id === id
-        ? `#v2/drills/${current.id}`
-        : `#v2/drills/${current.id}/${id}`;
+        ? `#drills/${current.id}`
+        : `#drills/${current.id}/${id}`;
   };
 
   const setActiveControls = (controls) => {

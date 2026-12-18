@@ -7,15 +7,13 @@ import NodeLinks from "../../components/NodeLinks.jsx";
 import Stem from "../../components/Stem.jsx";
 import OptionList from "../../components/OptionList.jsx";
 
-// v2 Daily 10: same draw engine and history as v1, restructured layout —
-// a slim session strip on top, a context rail on the left (question meta,
-// weighting status, progress dots, session stats) and the question workspace
-// on the right. The draw logic is intentionally duplicated from the v1 page
-// while the two designs coexist; when v1 is retired the duplication goes away.
+// Daily 10: a slim session strip on top, a context rail on the left
+// (question meta, weighting status, progress dots, session stats) and the
+// question workspace on the right.
 
 const HISTORY_KEY = "daily-history";
 const SESSION_KEY = "daily-session";
-// Persisted domain-filter choice, shared with the v1 variant via the same key.
+// Persisted domain-filter choice.
 const DOMAINS_KEY = "daily-domains";
 
 function questionId(fileId, n) {
@@ -240,7 +238,7 @@ export default function DailyPageV2() {
     });
   };
 
-  // Persist the filter choice across reloads (shared with the other variant).
+  // Persist the filter choice across reloads.
   useEffect(() => {
     save(DOMAINS_KEY, [...domainFilter].sort((a, b) => a - b));
   }, [domainFilter]);

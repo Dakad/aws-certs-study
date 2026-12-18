@@ -47,4 +47,4 @@ AWS Systems Manager Automation runs predefined or custom Automation runbooks to 
 ## Exam mapping
 
 - [Domain 1](../../../domains/01-monitoring-logging-analysis-remediation-performance-optimization/README.md) - Task 1.2: create or run custom and predefined Automation runbooks for remediation.
-- [Domain 3](../../../domains/03-deployment-provisioning-automation/README.md) - Task 3.2: automate management of existing resources with Systems Manager.
+- [Domain 3](../../../domains/03-deployment-provisioning-automation/README.md) - Task 3.2: automate management of existing resources with Systems Manager. The [imported Systems Manager notes](../10-management-governance/15-systems-manager/README.md) remain a separate, upstream-authored reference covering the broader SSM toolset.

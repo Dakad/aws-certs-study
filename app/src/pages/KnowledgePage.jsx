@@ -154,7 +154,7 @@ function EntryList({ list, activeId, onSelect, groupRoot }) {
   );
 }
 
-export default function KnowledgePage({ route = "", variant = "v1" }) {
+export default function KnowledgePage({ route = "" }) {
   const entries = useMemo(loadKnowledge, []);
   const [query, setQuery] = useState("");
   // Empty string = no domain filter. Set from the coverage chips above the
@@ -171,14 +171,10 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
       return next;
     });
 
-  // Selection lives in the hash ("#v1|v2/knowledge/<path>"), like every other
-  // page: reloading and shared links restore the same page. Both variants use
-  // their canonical form ("#v1/knowledge/…" / "#v2/knowledge/…"); the v1
-  // legacy bare "#knowledge/…" also parses, but writing the canonical form
-  // keeps one shape for every hash the app produces.
+  // Selection lives in the hash ("#knowledge/<path>"), like every other page:
+  // reloading and shared links restore the same page.
   const idPath = route.replace(/^#knowledge\/?/, "");
   const current = idPath ? getEntry(idPath) : null;
-  const variantPrefix = variant === "v2" ? "#v2" : "#v1";
 
   const matches = useMemo(() => {
     const base = searchKnowledge(query);
@@ -241,7 +237,7 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
   }, [matches]);
 
   const goTo = (id) => {
-    window.location.hash = `${variantPrefix}/knowledge/${id}`;
+    window.location.hash = `#knowledge/${id}`;
   };
 
   // Markdown link rewriting (D6): links between indexed knowledge files
@@ -268,7 +264,7 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
         const target = resolveLinkTarget(entryId, href);
         if (target) {
           return (
-            <a href={`${variantPrefix}/knowledge/${target}`}>{props.children}</a>
+            <a href={`#knowledge/${target}`}>{props.children}</a>
           );
         }
         return <span title={href}>{props.children}</span>;
@@ -302,7 +298,7 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
         );
       },
     };
-  }, [current?.id, variantPrefix]);
+  }, [current?.id]);
 
   // The file's H1 is shown as the page title; strip it from the body so it
   // is not rendered twice. The body can start with blank lines after the
@@ -469,7 +465,7 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
                           <span className="text-slate-400">{r.relation} → </span>
                           {target ? (
                             <a
-                              href={`${variantPrefix}/knowledge/${target.id}`}
+                              href={`#knowledge/${target.id}`}
                               className="text-sky-400 hover:underline"
                             >
                               {target.title}
