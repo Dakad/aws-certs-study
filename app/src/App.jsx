@@ -19,7 +19,7 @@ function themeFromUrl() {
 
 const BASE_ROUTES = [
   { hash: "#daily", label: "Daily 10", Component: DailyPage },
-  { hash: "#tests", label: "Practice tests", Component: TestsPage },
+  { hash: "#tests", label: "Tests", Component: TestsPage },
   { hash: "#drills", label: "Drills", Component: DrillsPage },
 ];
 
