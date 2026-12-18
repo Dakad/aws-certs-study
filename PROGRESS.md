@@ -1,6 +1,6 @@
 # AWS CloudOps study progress
 
-**Last updated:** 2026-12-17  
+**Last updated:** 2026-12-18  
 **Current lab profile:** `personal-cloudops-lab`, region `eu-north-1`. Personal-account setup explicitly authorized and verified on 2026-10-04. Account identifiers and authentication details are not retained.
 
 ## Restart 2026-12-17
@@ -21,7 +21,8 @@ Per-set results only (date, source, timed or untimed, score, score by domain). T
 
 | Date | Source | Timed | Score | By domain | Notes |
 |---|---|---|---|---|---|
-| _no rows yet_ | | | | | |
+| 2026-12-17 | Daily 10 (D1) | untimed | 7/10 (70%) | D1 7/10 |
+| 2026-12-18 | Daily 10 (all domains) | untimed | 8/10 (80%) | D1 1/1 · D2 2/3 · D3 2/3 · D4 2/2 · D5 1/1 | First recall row of the restart plan; misses pending misconception notes |
 
 ## Domain status
 
