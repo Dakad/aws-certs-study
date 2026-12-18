@@ -1,6 +1,6 @@
 # Quiz → knowledge-node links (feature 4)
 
-> **Status: pending — planned 2026-12-18, not executed.** Do not treat as done; this file is the work order for a future run.
+> **Status: DONE — executed 2026-12-18. Do not pick this up as agent work.** Decisions D1–D3 confirmed with the learner and implemented; see `2026-12-18-quiz-node-links-run-report.md` for evidence and the remaining gaps (other sets unmapped, D1:18 recorded as a coverage gap).
 
 **Goal:** a missed practice-test answer should point at the knowledge node to review, per the knowledge-graph skill ("Link quiz questions to stable node IDs so a missed answer can point to the concept to review"). Today the app shows explanations and `Source:` URLs but nothing links a wrong answer back into `aws-cloudops/knowledge/`.
 
