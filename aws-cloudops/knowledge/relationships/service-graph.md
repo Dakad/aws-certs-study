@@ -4,7 +4,7 @@
 > [!NOTE]
 > This is a derived view of canonical service front matter. The four focused diagrams favor readable study paths over an unreadable all-edges chart; do not use this file as the source of truth.
 
-20 canonical service nodes and 41 directed, typed relationships.
+20 canonical service nodes and 45 directed, typed relationships.
 
 Each arrow reads left to right: `source --relation--> target`. Only outgoing edges from the named hub are included in each focused view.
 
@@ -17,12 +17,13 @@ mise run graph:check
 
 ## Monitoring and response
 
-[Open the static SVG](service-graph-cloudwatch.svg) (10 nodes, 9 edges).
+[Open the static SVG](service-graph-cloudwatch.svg) (11 nodes, 10 edges).
 
 ```mermaid
 flowchart LR
   node_cloudtrail["CloudTrail<br/>Domains: 1, 4"]
   node_cloudwatch["CloudWatch<br/>Domains: 1"]
+  node_dynamodb["Amazon DynamoDB<br/>Domains: 1, 2"]
   node_ec2["Amazon EC2<br/>Domains: 1, 2, 3"]
   node_elb["Elastic Load Balancing<br/>Domains: 1, 2, 5"]
   node_eventbridge["Amazon EventBridge<br/>Domains: 1, 3"]
@@ -36,6 +37,7 @@ flowchart LR
   node_cloudwatch -->|collects metrics from| node_rds
   node_cloudwatch -->|collects metrics from| node_lambda
   node_cloudwatch -->|collects metrics from| node_elb
+  node_cloudwatch -->|collects metrics from| node_dynamodb
   node_cloudwatch -->|integrates with| node_eventbridge
   node_cloudwatch -->|automated by| node_ssm_automation
   node_cloudwatch -->|notifies via| node_sns

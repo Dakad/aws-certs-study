@@ -14,6 +14,8 @@ related:
     target: "lambda"
   - relation: "collects-metrics-from"
     target: "elb"
+  - relation: "collects-metrics-from"
+    target: "dynamodb"
   - relation: "integrates-with"
     target: "eventbridge"
   - relation: "automated-by"
