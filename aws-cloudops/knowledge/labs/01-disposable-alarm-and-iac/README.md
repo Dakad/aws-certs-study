@@ -1,8 +1,14 @@
+---
+domains: [1, 3]
+---
 # Lab 01 — Disposable instance, CloudWatch alarm, and the OpenTofu loop
 
 **Exam domains:** [1. Monitoring](../../../domains/01-monitoring-logging-analysis-remediation-performance-optimization/README.md) (22%) and [3. Deployment and automation](../../../domains/03-deployment-provisioning-automation/README.md) (22%)
+
 **Task guides:** [1.1 Monitoring and logging](../../../domains/01-monitoring-logging-analysis-remediation-performance-optimization/01-task-1-1-monitoring-logging.md), [1.2 Remediation](../../../domains/01-monitoring-logging-analysis-remediation-performance-optimization/02-task-1-2-remediation.md), [3.1 Provision and maintain](../../../domains/03-deployment-provisioning-automation/01-task-3-1-provision-maintain.md)
+
 **Knowledge nodes:** [Amazon EC2](../../services/ec2/README.md), [CloudWatch](../../services/cloudwatch/README.md), [Amazon SNS](../../services/sns/README.md)
+
 **Status:** Not yet run
 
 ## Why this lab exists
@@ -24,7 +30,7 @@ By the end you can:
 
 | Item | Note |
 |---|---|
-| Scope | The authorized playground (`sso-apptweakplayground-apptweakadmin`) or a personal account. Never a shared or production AppTweak account. |
+| Scope | The personal lab account (profile `personal-cloudops-lab`, region `eu-north-1`). Never an employer or shared account. |
 | Identity | Confirm with `aws sts get-caller-identity` before the first mutation and re-confirm if the session fails mid-lab. |
 | Instance | `t4g.micro`, Linux. On-demand in us-east-1 is roughly $0.0116/hour, so under $0.30/day. |
 | Storage | `gp3`, 1 GiB, deleted with the instance. |
@@ -51,7 +57,7 @@ Read the output aloud: which account, which identity ARN, which region. Everythi
 ### Step 1 — Create with the CLI
 
 ```bash
-AWS_PROFILE=sso-apptweakplayground-apptweakadmin ./cli/01-create.sh
+AWS_PROFILE=personal-cloudops-lab ./cli/01-create.sh
 ```
 
 Before running it, read it. It resolves the current Amazon Linux 2023 AMI through the SSM public parameter rather than hardcoding an AMI ID, so it does not silently rot. It creates the SSM instance role, the instance, the SNS topic, and the alarm.
@@ -71,7 +77,7 @@ Record what the Console confirms and what it leaves ambiguous. "No actions" on t
 
 ```bash
 cd tofu
-export AWS_PROFILE=sso-apptweakplayground-apptweakadmin
+export AWS_PROFILE=personal-cloudops-lab
 tofu init
 tofu plan -out=tfplan.out
 ```

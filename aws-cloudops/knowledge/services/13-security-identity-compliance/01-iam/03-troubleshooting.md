@@ -1,3 +1,6 @@
+---
+domains: [4]
+---
 # IAM troubleshooting
 
 Access-denied is the most common IAM failure. Work it as a chain, not a guess.

@@ -1,8 +1,14 @@
+---
+domains: [4]
+---
 # Lab 03 — IAM policy evaluation and the AccessDenied trace
 
 **Exam domain:** [4. Security and Compliance](../../../domains/04-security-compliance/README.md) (16%)
+
 **Task guides:** [4.1 Security and compliance tools](../../../domains/04-security-compliance/01-task-4-1-security-compliance-tools.md), [4.2 Data and infrastructure protection](../../../domains/04-security-compliance/02-task-4-2-data-infrastructure-protection.md)
+
 **Knowledge nodes:** [AWS IAM](../../services/iam/README.md), [AWS Organizations and SCPs](../../services/organizations/README.md)
+
 **Status:** IAM-only evaluation, learner Console inspection and exact-target cleanup verified on 2026-10-04 using `personal-cloudops-lab` in `eu-north-1`; all four IAM resources absent. Identity-denial, boundary-denial, successful bucket-list and restored scoped-boundary configurations were tested. Controlled model isolates the boundary restriction; live SSM has a separate Organizations restriction. Original denied-baseline principal simulation and IaC recreation were not performed; supplemental KMS exercise deferred, no KMS resources created. See [evidence and cleanup](EVIDENCE.md).
 
 ## Why this lab exists
@@ -28,12 +34,12 @@ By the end you can:
 
 | Item | Note |
 |---|---|
-| Scope | The authorized playground (`sso-apptweakplayground-apptweakadmin`) or a personal account. Never a shared or production AppTweak account. |
+| Scope | The personal lab account (profile `personal-cloudops-lab`, region `eu-north-1`). Never an employer or shared account. |
 | Cost | **Zero.** IAM is free, the policy simulator is free, and no compute, storage, or load balancer is created. There is nothing here that can accrue a bill. |
 | Resources | One IAM role, one managed policy, one permissions boundary, one instance profile. All named `soa-c03-lab03-*` so they are easy to find and delete. |
 | Side effects | The role's trust policy allows only your own principal to assume it, so nobody else can use it. No wildcards in any allow. |
 
-This is the only lab that can be run without the playground's cost clock in mind, which makes it the right lab to run when the sandbox is nearly expired.
+This lab needs no live infrastructure, so it can be run at any time within the study budget.
 
 ## Sequence
 
@@ -48,7 +54,7 @@ You need your own principal ARN for the trust policy. The script reads it at run
 ### Step 1 — Create the denial
 
 ```bash
-AWS_PROFILE=sso-apptweakplayground-apptweakadmin ./cli/01-create.sh
+AWS_PROFILE=personal-cloudops-lab ./cli/01-create.sh
 ```
 
 This creates a role whose identity policy allows `s3:ListAllMyBuckets`, plus a managed policy containing an explicit `Deny` on `s3:*`. The role also gets a permissions boundary that permits nothing at all, so you can add and remove one more constraint independently.

@@ -11,7 +11,8 @@ description: Teach and track this learner's AWS CloudOps Engineer Associate prep
 - The learner is a Senior Platform Engineer with production AWS and Kubernetes experience, newer to direct Terraform/OpenTofu authoring. Connect new concepts to operational experience without re-teaching familiar platform basics.
 - After the initial baseline establishes familiar fundamentals, use SOA-C03 Associate-level operational scenarios: multiple interacting services or controls, incomplete evidence, trade-offs, investigation sequencing, and a justified remediation/verification plan. Do not continue with Cloud Practitioner-style single-fact recall unless isolating one specific newly taught gap.
 - Once a named diagnostic or baseline is complete, do not continue asking questions under its heading. State the next phase/activity and its purpose first. Ask a question only when it directly advances that named phase objective, follows teaching or hands-on evidence, and the learner knows why it is being asked.
-- The target is AWS Certified CloudOps Engineer – Associate (SOA-C03), October 31, 2026. Playground access ends October 15, 2026; personal-account labs later are optional, not assumed.
+- The target is AWS Certified CloudOps Engineer – Associate (SOA-C03), booked for Friday 2027-02-12 at a Pearson VUE test centre. Labs run in the learner's personal lab account (profile `personal-cloudops-lab`, region `eu-north-1`) under the cost guardrails in the restart plan (`.agents/plans/2026-12-17-restart.md`, Part 6.1).
+- The time budget is 6–7 h/week: weekday slots are 20–30 min recall (Daily 10 plus miss review); weekends take new material, drills, and timed sets. Never plan above it.
 - Keep coverage balanced across the five official exam domains (22%, 22%, 22%, 16%, 18%). Networking/investigation gets modest extra practice, not permission to skip the rest or jump ahead.
 
 ## Phase introductions, pace, and hints
@@ -23,7 +24,7 @@ description: Teach and track this learner's AWS CloudOps Engineer Associate prep
 
 ## Before mixed practice
 
-- Before each timed mixed practice set from Phase 6 onward, follow [`REVISION.md`](../../../REVISION.md). Start this workflow before the October 16, 2026 mixed set.
+- Before each timed mixed practice set (set 2 in the PTO week, set 3 in week 4, then the mocks), follow [`REVISION.md`](../../../REVISION.md).
 - Read the learning notes, progress record, and relevant domain pages, then suggest a balanced shortlist of 3–5 candidates. Cap this review at 10–15 minutes.
 - Each candidate must identify its source note/date, proposed format, changed condition for transfer, and selection reason. Balance a current gap, an older unresolved correction, and exam-weighted coverage.
 - The learner selects, skips, or defers candidates. Do not create a permanent card, scenario, or progress entry merely by suggesting or reviewing a candidate.
@@ -51,9 +52,11 @@ If the learner says “I don't know,” explain and scaffold, then ask a simpler
 
 For the detailed lab lifecycle, follow [`../aws-opentofu-labs/SKILL.md`](../aws-opentofu-labs/SKILL.md).
 
-## Quizzes and content
+## Quizzes, Daily 10, and drills
 
-- Ask one question at a time. For practice sets, record date, source, timing, score, domain breakdown, and misconception themes; do not infer readiness from one quiz.
+- Ask one question at a time. For practice sets, record date, source, timing, score, domain breakdown, and misconception themes; do not infer readiness from one quiz. Per-set results go in the "Practice results" table in `PROGRESS.md`; the practice app's "Copy result summary" button produces the row.
+- **Daily 10 flow (weekday slots):** the learner draws 10 questions from `aws-cloudops/practice/tests/` in the app's Daily 10 page (or from the Markdown files before the app exists), weighted toward past misses and a chosen domain filter. Review the misses it surfaces: log each misconception and follow-up in `LEARNING_NOTES.md`, and adjust the next day's domain filter from the evidence.
+- **Drill flow:** drills live in `aws-cloudops/practice/drills/domain-N.md` (format in restart plan Part 6.2). Before a drill: confirm the account with `aws sts get-caller-identity --profile personal-cloudops-lab`, show cost/setup/teardown, and tag resources `study=soa-c03` and `drill=<id>`. After a drill: verify teardown with a describe/list call that returns nothing, and record date, drill ID, time taken, and self-rating in the app's rehearsal log and in PROGRESS.md hands-on evidence.
 - Use original scenarios. Link questions to the relevant graph node IDs and explain why plausible distractors are wrong. Do not reproduce exam dumps or paid question banks.
 - For reusable AWS service/concept notes, scenarios, or graph edges, follow [`../aws-knowledge-graph/SKILL.md`](../aws-knowledge-graph/SKILL.md). `PROGRESS.md` is the source of truth for learner progress.
 - For quiz-question structure and review, follow [`../aws-cloudops-quiz-authoring/SKILL.md`](../aws-cloudops-quiz-authoring/SKILL.md).

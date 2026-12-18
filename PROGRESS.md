@@ -1,13 +1,27 @@
 # AWS CloudOps study progress
 
-**Last updated:** 2026-10-04  
-**Current Lab 03 profile:** `personal-cloudops-lab`, region `eu-north-1`; personal-account setup explicitly authorized and verified on 2026-10-04. Use this profile for Lab 03 only; account identifiers and authentication details are not retained.
-**Current playground study profile:** `sso-apptweakplayground-apptweakadmin` — `ApptweakAdmin`, region `eu-west-1`. The learner verified SSO login and caller identity on 2026-10-04. Use this profile for playground study commands; keep mutations scoped to the agreed lab.
-**Overall:** Phase 0 diagnostic complete (23/25); Phase 5 access-control exit gate met on 2026-10-04 with an independent diagnosis/correction and explicit verification plan. No timed practice-exam baseline or whole-domain mastery has been established.
+**Last updated:** 2026-12-17  
+**Current lab profile:** `personal-cloudops-lab`, region `eu-north-1`. Personal-account setup explicitly authorized and verified on 2026-10-04. Account identifiers and authentication details are not retained.
+
+## Restart 2026-12-17
+
+The September–October 2026 plan was abandoned on 2026-10-05 when the employer sandbox ended; the AppTweak playground profile is no longer valid and has been removed from this file. The exam is booked for **Fri 2027-02-12** at a Pearson VUE test centre (restart plan D20, with a 50% SAA discount voucher). The current plan is [.agents/plans/2026-12-17-restart.md](.agents/plans/2026-12-17-restart.md); the schedule lives in [ROADMAP.md](ROADMAP.md). Method: question-first, weekday Daily 10 recall, weekend new material plus drills and timed sets. Labs run only in the personal lab account with the cost guardrails in restart plan Part 6.1.
+
+**Week-0 baseline (pending):** the learner takes the AWS official SOA-C03 practice question set (untimed, closed book), then practice set 1 timed at 60 minutes, and logs both rows in the Practice results table below. A domain at ≥ 85% on the baseline gets half a weekend instead of a whole one.
+
+**Overall (evidenced):** the October 2026 evidence below is history — a 23/25 mixed-domain diagnostic, the Domain 4 exit gate met, and Domains 1, 2, 3 and 5 at "Learning". Two months have passed; statuses stay as evidenced until the new baseline is recorded. No timed practice-exam baseline exists for the current plan yet.
 
 This file is the current source of truth for learner progress. Record only phase-gate evidence, material lab/resource state, and substantial independent transfer. Do not add question-by-question transcripts or routine guided exchanges.
 
 The exam schedule and planned evidence live in [`ROADMAP.md`](ROADMAP.md). Keep actual learner evidence here and in the relevant domain page; do not duplicate the schedule in this file.
+
+## Practice results
+
+Per-set results only (date, source, timed or untimed, score, score by domain). The app's "Copy result summary" button produces these rows. Record each miss's misconception and follow-up action in `LEARNING_NOTES.md`.
+
+| Date | Source | Timed | Score | By domain | Notes |
+|---|---|---|---|---|---|
+| _no rows yet_ | | | | | |
 
 ## Domain status
 

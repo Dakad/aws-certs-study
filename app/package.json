@@ -1,0 +1,33 @@
+{
+  "name": "soa-c03-practice-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "parse-check": "node scripts/parse-check.mjs",
+    "schedule-check": "node scripts/schedule-sync-check.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "mermaid": "^13.0.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.30.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "eslint": "^9.30.0",
+    "eslint-plugin-react": "^7.37.5",
+    "globals": "^16.3.0",
+    "playwright-core": "^1.66.1",
+    "tailwindcss": "^4.1.0",
+    "vite": "^7.0.0"
+  }
+}

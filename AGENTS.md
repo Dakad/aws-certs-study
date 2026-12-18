@@ -1,6 +1,10 @@
 # AWS CloudOps study repository
 
-This is a personal study workspace for the AWS Certified CloudOps Engineer – Associate (SOA-C03) exam. Keep SOA-C03 learning material and learner progress distinct from supplemental question banks for other certifications.
+This is a personal study workspace for the AWS Certified CloudOps Engineer – Associate (SOA-C03) exam, targeted for 2027-02-12. Keep SOA-C03 learning material and learner progress distinct from supplemental question banks for other certifications.
+
+**This repository is public.** Employer-internal material never goes into it: no employer account IDs, ARNs, IP addresses, tenant or account names, employer Console paths, tests, drills, or onboarding-app content. Lessons drawn from work are recorded only in generic AWS terms (restart plan Part 1, D8–D9).
+
+**Time budget (planning constraint):** about 6–7 h/week total — weekdays 5 × 20–30 min for recall (Daily 10 plus miss review), weekends for new material, one drill or lab, and one timed set. Never plan above this budget. PTO Thu Dec 24 – Mon Jan 4 is the largest pre-exam block; Dec 24–25 and Dec 31–Jan 1 stay free.
 
 ## Start here
 
@@ -12,6 +16,22 @@ This is a personal study workspace for the AWS Certified CloudOps Engineer – A
 
 - `.agents/` is the source of truth for repository agent guidance. Store skills in `.agents/skills/` and custom subagent definitions in `.agents/subagents/`.
 - `.cursor/agents/` and `.cursor/skills/` are compatibility symlinks to `.agents/subagents/` and `.agents/skills/`. Do not maintain duplicate files under `.cursor/`.
+
+## Plans and run history
+
+- `.agents/plans/` holds dated work orders named `YYYY-MM-DD-<name>.md`. Every plan starts with a status banner (DONE / pending / to-do) under its title; update it as a run progresses. A plan whose banner says DONE is closed: read it for context and decisions, do not execute it. An autonomous run ends with a run report as its final artifact.
+- The 2026-12-17 restart run is complete and closed: `2026-12-17-restart.md` (work order, decisions D1–D20, content spec), `2026-12-17-run-progress.md` (handoff record, every box checked), `2026-12-17-run-report.md` (final report; its "My tasks" list belongs to the learner and is tracked in `PROGRESS.md`).
+- The learner's current next steps live in `PROGRESS.md` and `ROADMAP.md`, never in a closed plan. Set 3 and mock exams 1–2 are deliberately unwritten timeline items (see `ROADMAP.md`). Start a new dated plan in `.agents/plans/` for the next run instead of reopening a closed one.
+
+## Practice content, drills, and the app
+
+- Practice tests live in `aws-cloudops/practice/tests/` in the app's test format: `# Title`, `## Questions` with `### N.` entries (level line, stem, options `- A.` … `- D.`), and `## Answer key` with `**N. X.**` explanation lines plus a `Source:` line carrying a real `docs.aws.amazon.com` URL for every verified question. Do not add front matter or stable IDs to these files; the app and parse check parse this format.
+- Practical drills live in `aws-cloudops/practice/drills/domain-N.md` (format in restart plan Part 6.2: `## DRn (Task X.Y): title (N min)` headings, cost/setup/teardown line, Find table, numbered steps, Good answer).
+- `coverage.md` maps every exam-guide task statement and in-scope service to question IDs; update it with every new set.
+- The app in `app/` is a study tool (Vite + React + Tailwind): practice tests, Daily 10, and drills, with progress in browser storage. It is an exception to the "no app required" rule that applied to the knowledge graph. `mocks/` content is dev-only and excluded from the Pages build.
+- `app/screenshots/` holds the theme/page gallery used in PR descriptions; regenerate with `mise run app:shots -- [targets…]` — targets are app routes (`v2/tests`; needs the dev server running) or full URLs, themes via `--themes` (default phosphor,riso), output via `--out DIR`. The harness drives the system Chromium via the playwright-core devDependency; override the browser with `CHROME_PATH` and the base URL with `--url`/`APP_URL`.
+- **TODO (deprecation):** the v1 design pages `app/src/pages/{Daily,Tests,Drills}Page.jsx` are deprecated — the v2 redesign in `app/src/pages/v2/` supersedes them. Do not extend v1 or mirror fixes into it; new app work goes in v2. Remove the v1 pages, their routing and the v1 variant handling in `app/src/App.jsx` in a future run.
+- Before committing any change to `aws-cloudops/practice/` or `app/`, run the gates and make them pass: `mise run app:parse`, `mise run app:schedule`, `mise run app:lint`, `mise run app:test`, `mise run app:build`. The parse check (`app/scripts/parse-check.mjs`) enforces the test and drill formats above; the schedule sync check (`app/scripts/schedule-sync-check.mjs`) verifies ROADMAP.md's study timeline table and the restart plan's Part 4 week table (`.agents/plans/2026-12-17-restart.md`, per-week weekday/weekend detail) still match `app/src/lib/schedule.js` (the app-side schedule source used by the v2 home page); `app:test` unit-tests `app/src/lib/parse.js` and `app/src/lib/attemptClock.js`.
 
 ## Learning and progress
 
@@ -27,7 +47,7 @@ This is a personal study workspace for the AWS Certified CloudOps Engineer – A
 
 - The learner prefers AWS CLI creation, their own Console inspection, then Terraform/OpenTofu recreation. Never request AWS credentials or take control of their Console or laptop; they may share screenshots for interpretation.
 - Before an AWS mutation, show the exact command or configuration and explain its target, expected change, cost, risk, and cleanup. Verify identity with `aws sts get-caller-identity`; use the configured profile and do not add `--device-code` to SSO login by default.
-- Keep labs disposable and scoped to the learner's authorized playground or personal account. Do not use production or shared workloads as lab targets. A high budget alert is not blanket approval for avoidable spend.
+- Keep labs disposable and scoped to the learner's personal lab account (profile `personal-cloudops-lab`, region `eu-north-1`). Do not use production, shared, or employer accounts as lab targets. A high budget alert is not blanket approval for avoidable spend. Never create an AWS Organization or Control Tower landing zone in the lab account (it upgrades the Free plan and expires the credits).
 - Review plans and state before applying. Never blindly duplicate a CLI-created resource with IaC; explain import versus safe recreation. Clean up temporary resources and verify the result.
 - Do not commit credentials, state, plans, or sensitive account output.
 
@@ -41,6 +61,6 @@ This is a personal study workspace for the AWS Certified CloudOps Engineer – A
 
 ## Repository workflow
 
-- Use Jujutsu (`jj`) for local version control and `gh` for GitHub operations. Keep changes focused and preserve unrelated work.
+- Version control is mixed: plain-git branches plus an active Jujutsu (`jj`) working copy. The learner currently drives commits and pushes with plain git; use `gh` for GitHub operations. Keep changes focused and preserve unrelated work. Do not restructure VCS state (move or delete branches or jj bookmarks, rewrite, or prune) without the learner's explicit approval.
 - Prefer relative Markdown links. After documentation changes, validate links and any YAML/front matter you edited.
 - Never store AWS credentials or sensitive account output in this repository.

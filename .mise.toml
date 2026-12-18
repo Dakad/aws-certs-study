@@ -1,9 +1,38 @@
 [tools]
 uv = "0.11.26"
 "conda:graphviz" = "14.1.2"
+node = "24"
+
+[tasks."app:dev"]
+description = "Run the Vite dev server for the practice app; knowledge content and mocks are included (dev-only globs)"
+run = "cd app && npm run dev"
+
+[tasks."app:build"]
+description = "Build the practice app for GitHub Pages; knowledge content and mocks are excluded (dev-only globs), so a passing build proves none ship"
+run = "cd app && npm run build"
+
+[tasks."app:lint"]
+description = "Run ESLint over the practice app source"
+run = "cd app && npm run lint"
+
+[tasks."app:parse"]
+description = "Parse-check practice content: tests/mocks format (4 options A–D, matching key letter, docs.aws.amazon.com Source or UNVERIFIED), drill headings, and the coverage.md question→node mapping (question numbers must exist in their set, node ids must exist as front-matter ids)"
+run = "cd app && npm run parse-check"
+
+[tasks."app:schedule"]
+description = "Verify ROADMAP.md's study timeline table and the 2026-12-17 restart plan's Part 4 week table match app/src/lib/schedule.js (the app-side schedule source)"
+run = "cd app && npm run schedule-check"
+
+[tasks."app:test"]
+description = "Run node --test unit tests for the test/drill parsers (parse.js), the attempt clock (attemptClock.js), and the timeline/schedule helpers"
+run = "cd app && npm test"
+
+[tasks."app:shots"]
+description = "Capture app screenshots into app/screenshots (or --out DIR): pass app routes ('v2/tests', needs mise run app:dev) or full URLs; themes via --themes (default phosphor,riso); options: node app/scripts/shots.mjs --help"
+run = "cd app && node scripts/shots.mjs"
 
 [tasks."graph:generate"]
-description = "Generate the relationship atlas and all focused SVG views"
+description = "Regenerate the derived graph views from services/*/README.md front matter: relationships/service-graph.md (Mermaid atlas) plus focused .dot/.svg pairs for cloudwatch, cloudtrail, securityhub, and kms"
 depends = ["graph:atlas"]
 run = [
   "uv run aws-cloudops/knowledge/relationships/tools/generate-service-graph.py --format dot --focus cloudwatch",
@@ -17,11 +46,11 @@ run = [
 ]
 
 [tasks."graph:atlas"]
-description = "Generate the Mermaid relationship atlas"
+description = "Render relationships/service-graph.md: a Mermaid atlas of four focused diagrams (outgoing related: edges from the cloudwatch, cloudtrail, securityhub, and kms hub nodes); derived view, do not edit by hand"
 run = "uv run aws-cloudops/knowledge/relationships/tools/generate-service-graph.py"
 
 [tasks."graph:check"]
-description = "Verify generated relationship graph sources are current"
+description = "Fail if any generated graph file (Mermaid atlas plus the four focused .dot sources) differs from what the current service front matter would produce; run after editing services/*/README.md front matter, before committing"
 run = [
   "uv run aws-cloudops/knowledge/relationships/tools/generate-service-graph.py --check",
   "uv run aws-cloudops/knowledge/relationships/tools/generate-service-graph.py --format dot --focus cloudwatch --check",

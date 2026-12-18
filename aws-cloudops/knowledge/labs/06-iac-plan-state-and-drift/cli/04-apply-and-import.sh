@@ -6,7 +6,7 @@
 # state. For the prod stack: same workflow (different names, no collision).
 #
 # Required environment:
-#   AWS_PROFILE        authorized playground or personal-account profile
+#   AWS_PROFILE        personal lab account profile (`personal-cloudops-lab`)
 #   LAB_STATE_BUCKET   printed by cli/01
 #   LAB_LOCK_TABLE     printed by cli/01
 # Optional environment:

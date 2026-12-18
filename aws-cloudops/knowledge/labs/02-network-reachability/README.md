@@ -1,8 +1,14 @@
+---
+domains: [2, 5]
+---
 # Lab 02 — Isolated network reachability, ALB health, and Flow Logs
 
 **Exam domain:** [5. Networking and Content Delivery](../../../domains/05-networking-content-delivery/README.md) (18%), with a [Domain 2.2](../../../domains/02-reliability-business-continuity/02-task-2-2-high-availability-resilience.md) overlap on ALB health checks
+
 **Task guides:** [5.1 Networking and connectivity](../../../domains/05-networking-content-delivery/01-task-5-1-networking-connectivity.md), [5.3 Network troubleshooting](../../../domains/05-networking-content-delivery/03-task-5-3-network-troubleshooting.md)
+
 **Knowledge nodes:** [Elastic Load Balancing](../../services/elb/README.md), [CloudWatch](../../services/cloudwatch/README.md)
+
 **Status:** Not yet run
 
 ## Why this lab exists
@@ -34,7 +40,7 @@ The lab makes the 503 deterministic:
 
 | Item | Note |
 |---|---|
-| Scope | The authorized playground (`sso-apptweakplayground-apptweakadmin`) or a personal account. Never a shared or production AppTweak account. |
+| Scope | The personal lab account (profile `personal-cloudops-lab`, region `eu-north-1`). Never an employer or shared account. |
 | CIDR | `10.60.0.0/16`. Chosen to be obviously outside the learner's other work. Confirm nothing in the account already uses it. |
 | **NAT gateway** | **Deliberately absent.** At roughly $0.045/hour plus $0.045/GB it is the single most common way a networking lab generates an unexpected bill. Nothing in this lab needs outbound internet from a private subnet. |
 | Application load balancer | Roughly $0.0225/hour, so about **$0.55/day**. This is the dominant cost. Delete it the day you finish. |
@@ -58,7 +64,7 @@ An empty result is what you want. A non-empty result means pick a different CIDR
 ### Step 1 — Create
 
 ```bash
-AWS_PROFILE=sso-apptweakplayground-apptweakadmin ./cli/01-create.sh
+AWS_PROFILE=personal-cloudops-lab ./cli/01-create.sh
 ```
 
 Read the script before running it. It creates the VPC, two subnets in different AZs, an internet gateway, a route table, an ALB with a security group, a target group with an unreachable IP target, a fixed-response 503 default action, and VPC Flow Logs to a CloudWatch log group.

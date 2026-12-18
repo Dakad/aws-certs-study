@@ -1,3 +1,6 @@
+---
+domains: [5]
+---
 # IP addressing comparisons
 
 ## CIDR vs subnet mask

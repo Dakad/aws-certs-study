@@ -15,7 +15,7 @@
 # completes. That is a reason not to create one here.
 #
 # Required environment:
-#   AWS_PROFILE   authorized playground or personal-account profile
+#   AWS_PROFILE   personal lab account profile (`personal-cloudops-lab`)
 # Optional environment:
 #   AWS_REGION            default us-east-1
 #   LAB_DR_REGION         default us-west-2, used by step 08

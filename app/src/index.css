@@ -1,0 +1,285 @@
+@import "tailwindcss";
+
+/* Small shared look for the practice app. Tailwind v4 utilities do most of the
+   work; these classes keep the pages consistent and phone-friendly. */
+
+body {
+  @apply bg-slate-950 text-slate-100 antialiased;
+}
+
+/* Themes: each block overrides the palette variables the pages reference.
+   Available themes are cycled by the header button (App.jsx THEMES). */
+
+[data-theme="paper"] {
+  color-scheme: light;
+  --color-slate-950: #f2ecdb;
+  --color-slate-900: #faf6ea;
+  --color-slate-800: #ece4cd;
+  --color-slate-700: #d9cdae;
+  --color-slate-600: #c7b992;
+  --color-slate-500: #98886a;
+  --color-slate-400: #7d6f52;
+  --color-slate-300: #57492f;
+  --color-slate-100: #2c2314;
+  --color-sky-300: #9c3d1b;
+  --color-sky-400: #b54a24;
+  --color-sky-500: #c25327;
+  --color-sky-600: #a8431f;
+  --color-sky-700: #8c3a1d;
+  --color-emerald-300: #4f6228;
+  --color-emerald-400: #59702f;
+  --color-emerald-500: #5f7534;
+  --color-emerald-900: #c9d3a8;
+  --color-emerald-950: #dde2c0;
+  --color-rose-300: #8c2f1e;
+  --color-rose-400: #a03521;
+  --color-rose-700: #a13a26;
+  --color-rose-800: #8a2f1e;
+  --color-rose-900: #e5d0bd;
+  --color-amber-300: #7a5c10;
+  --color-amber-400: #8f6d14;
+}
+
+[data-theme="paper"] h1,
+[data-theme="paper"] h2,
+[data-theme="paper"] h3 {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+[data-theme="coffee"] {
+  --color-slate-950: #161009;
+  --color-slate-900: #201710;
+  --color-slate-800: #2d2115;
+  --color-slate-700: #443120;
+  --color-slate-600: #59422c;
+  --color-slate-500: #8a7154;
+  --color-slate-400: #a68d6e;
+  --color-slate-300: #cfb997;
+  --color-slate-100: #f4ead9;
+  --color-sky-300: #fdba74;
+  --color-sky-400: #f0925c;
+  --color-sky-500: #e2793f;
+  --color-sky-600: #c65f28;
+  --color-sky-700: #a04a20;
+  --color-emerald-300: #b7cba4;
+  --color-emerald-400: #9db98a;
+  --color-emerald-500: #85a878;
+  --color-emerald-900: #2a3323;
+  --color-emerald-950: #1e2519;
+  --color-rose-300: #fda4af;
+  --color-rose-400: #ef8474;
+  --color-rose-700: #b95446;
+  --color-rose-800: #9c4034;
+  --color-rose-900: #3d1f1a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #f2b135;
+}
+
+[data-theme="phosphor"] {
+  --color-slate-950: #040704;
+  --color-slate-900: #081008;
+  --color-slate-800: #0e1a0e;
+  --color-slate-700: #1c301c;
+  --color-slate-600: #2b452b;
+  --color-slate-500: #4f744f;
+  --color-slate-400: #71a071;
+  --color-slate-300: #96c896;
+  --color-slate-100: #ccf2cc;
+  /* Accent is amber here: the retro-terminal look leads with amber, green marks success. */
+  --color-sky-300: #fde68a;
+  --color-sky-400: #fcd34d;
+  --color-sky-500: #f59e0b;
+  --color-sky-600: #d97706;
+  --color-sky-700: #a16207;
+  --color-emerald-300: #86efac;
+  --color-emerald-400: #4ade80;
+  --color-emerald-500: #22c55e;
+  --color-emerald-900: #052e16;
+  --color-emerald-950: #021a0c;
+  --color-rose-300: #fca5a5;
+  --color-rose-400: #f87171;
+  --color-rose-700: #b91c1c;
+  --color-rose-800: #7f1d1d;
+  --color-rose-900: #350a0a;
+}
+
+[data-theme="riso"] {
+  color-scheme: light;
+  --color-slate-950: #f6f2e9;
+  --color-slate-900: #fffdf6;
+  --color-slate-800: #eee7d6;
+  --color-slate-700: #54483a;
+  --color-slate-600: #2a241c;
+  --color-slate-500: #6d6050;
+  --color-slate-400: #6b5c49;
+  --color-slate-300: #3e372c;
+  --color-slate-100: #1a1610;
+  --color-sky-300: #d9432e;
+  --color-sky-400: #e8543a;
+  --color-sky-500: #d64a2f;
+  --color-sky-600: #c04026;
+  --color-sky-700: #a33722;
+  --color-emerald-300: #0d8a7e;
+  --color-emerald-400: #0f9c8f;
+  --color-emerald-500: #0d9488;
+  --color-emerald-900: #cdeae4;
+  --color-emerald-950: #e2f2ee;
+  --color-rose-300: #c22743;
+  --color-rose-400: #e11d48;
+  --color-rose-700: #9f1239;
+  --color-rose-800: #881337;
+  --color-rose-900: #f1d8de;
+  --color-amber-300: #92610a;
+  --color-amber-400: #a16207;
+}
+
+.card {
+  @apply rounded-lg border border-slate-700 bg-slate-900 p-4;
+}
+
+.btn {
+  @apply inline-flex items-center gap-1 rounded border border-slate-600 px-3 py-1.5 text-sm
+    hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40;
+}
+
+.btn-primary {
+  @apply border-sky-600 bg-sky-700/40 hover:bg-sky-700/60;
+}
+
+.btn-danger {
+  @apply border-rose-700 bg-rose-900/40 hover:bg-rose-900/60;
+}
+
+.input {
+  @apply rounded border border-slate-600 bg-slate-800 px-2 py-1 text-sm;
+}
+
+.mono {
+  @apply font-mono text-sm;
+}
+
+/* Knowledge center (dev-only): rendered-Markdown typography. Tailwind's
+   preflight resets heading, list, and table styling, so restore readable
+   defaults scoped to the page body. Theme variables (--color-slate-*) keep
+   this following the active theme. */
+.knowledge-body {
+  @apply text-[15px] leading-relaxed;
+}
+.knowledge-body h1 {
+  @apply mt-5 mb-2 text-xl font-semibold;
+}
+.knowledge-body h2 {
+  @apply mt-5 mb-2 text-lg font-semibold;
+}
+.knowledge-body h3 {
+  @apply mt-4 mb-1.5 text-base font-semibold;
+}
+.knowledge-body h4,
+.knowledge-body h5,
+.knowledge-body h6 {
+  @apply mt-3 mb-1 font-semibold;
+}
+.knowledge-body p {
+  @apply my-2;
+}
+.knowledge-body ul {
+  @apply my-2 list-disc pl-6;
+}
+.knowledge-body ol {
+  @apply my-2 list-decimal pl-6;
+}
+.knowledge-body li {
+  @apply my-0.5;
+}
+.knowledge-body blockquote {
+  @apply my-2 border-l-2 border-slate-600 pl-3 text-slate-300;
+}
+
+/* GitHub-style alerts ("> [!NOTE]" etc.), rendered by KnowledgePage's
+   remarkGithubAlerts plugin + blockquote override. Colors use the theme's
+   palette variables where the themes define them; violet for "important"
+   keeps Tailwind's default palette (GitHub uses purple for it too). */
+.knowledge-alert {
+  @apply my-3 rounded border border-slate-700 border-l-4 px-3 py-2;
+}
+.knowledge-alert .knowledge-alert-title {
+  @apply mb-1 text-xs font-bold uppercase tracking-wide;
+}
+.knowledge-alert-note {
+  border-left-color: var(--color-sky-500);
+  background: color-mix(in srgb, var(--color-sky-500) 8%, transparent);
+}
+.knowledge-alert-note .knowledge-alert-title {
+  color: var(--color-sky-400);
+}
+.knowledge-alert-tip {
+  border-left-color: var(--color-emerald-500);
+  background: color-mix(in srgb, var(--color-emerald-500) 8%, transparent);
+}
+.knowledge-alert-tip .knowledge-alert-title {
+  color: var(--color-emerald-400);
+}
+.knowledge-alert-important {
+  border-left-color: #8b5cf6; /* violet-500 */
+  background: color-mix(in srgb, #8b5cf6 8%, transparent);
+}
+.knowledge-alert-important .knowledge-alert-title {
+  color: #a78bfa; /* violet-400 */
+}
+.knowledge-alert-warning {
+  border-left-color: var(--color-amber-400);
+  background: color-mix(in srgb, var(--color-amber-400) 8%, transparent);
+}
+.knowledge-alert-warning .knowledge-alert-title {
+  color: var(--color-amber-400);
+}
+.knowledge-alert-caution {
+  border-left-color: var(--color-rose-500);
+  background: color-mix(in srgb, var(--color-rose-500) 8%, transparent);
+}
+.knowledge-alert-caution .knowledge-alert-title {
+  color: var(--color-rose-400);
+}
+.knowledge-body code {
+  @apply rounded bg-slate-800 px-1 py-0.5 font-mono text-[13px];
+}
+.knowledge-body pre {
+  @apply my-2 overflow-x-auto rounded border border-slate-700 bg-slate-950 p-3;
+}
+.knowledge-body pre code {
+  @apply bg-transparent p-0;
+}
+.knowledge-body table {
+  @apply my-2 w-full border-collapse text-sm;
+}
+.knowledge-body th,
+.knowledge-body td {
+  @apply border border-slate-700 px-2 py-1 text-left align-top;
+}
+.knowledge-body hr {
+  @apply my-4 border-slate-700;
+}
+.knowledge-body a {
+  @apply text-sky-400 underline underline-offset-2 hover:text-sky-300;
+}
+.knowledge-body img {
+  @apply max-w-full;
+}
+.knowledge-body .mermaid-chart {
+  @apply my-2 overflow-x-auto;
+}
+.knowledge-body .mermaid-chart svg {
+  @apply max-w-full;
+}
+
+/* Mermaid diagrams follow the app theme: mermaid 13 paints through the
+   --mermaid-* custom properties; define them here in terms of each theme's
+   --color-slate-* variables (see components/Mermaid.jsx). */
+:root {
+  --mermaid-primaryColor: var(--color-slate-800);
+  --mermaid-mainBkg: var(--color-slate-800);
+  --mermaid-primaryBorderColor: var(--color-slate-600);
+  --mermaid-nodeBorder: var(--color-slate-600);
+  --mermaid-lineColor: var(--color-slate-500);
+  --mermaid-arrowheadColor: var(--color-slate-500);
+}

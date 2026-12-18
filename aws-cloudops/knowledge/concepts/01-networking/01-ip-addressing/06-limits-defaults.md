@@ -1,3 +1,6 @@
+---
+domains: [5]
+---
 # IP addressing limits and defaults
 
 ## Must remember

@@ -1,3 +1,6 @@
+---
+domains: [5]
+---
 # AWS addressing rules
 
 How AWS applies CIDR when you create VPCs and subnets, and the reserved addresses you lose along the way.

@@ -35,3 +35,7 @@ override.tf.json
 
 # Python bytecode generated while validating local tools.
 __pycache__/
+
+# Practice app (Vite) build output and dependencies.
+node_modules/
+app/dist/

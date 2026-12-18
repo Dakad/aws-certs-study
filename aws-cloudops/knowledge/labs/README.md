@@ -12,22 +12,24 @@ output in this repository.
 
 ## Available labs
 
-| Lab | Domains | Live AWS | Est. cost/day | Purpose |
-|---|---|---|---:|---|
-| [01 — Disposable instance, alarm, and the OpenTofu loop](01-disposable-alarm-and-iac/README.md) | [1](../../domains/01-monitoring-logging-analysis-remediation-performance-optimization/README.md), [3](../../domains/03-deployment-provisioning-automation/README.md) | yes | < $0.50 | A disposable alarm target to replace the read-only study alarm, and the Domain 3 plan/state exercise against the same small architecture |
-| [02 — Isolated network reachability, ALB health, and Flow Logs](02-network-reachability/README.md) | [5](../../domains/05-networking-content-delivery/README.md), [2](../../domains/02-reliability-business-continuity/README.md) | yes | < $0.75 | Makes the source of an HTTP 503 deterministic, so "which component produced it" becomes answerable rather than guessable |
-| [03 — IAM policy evaluation and the AccessDenied trace](03-iam-policy-evaluation/README.md) | [4](../../domains/04-security-compliance/README.md) | no | $0 | The reasoning skill behind `AccessDenied`, with no infrastructure at all |
-| [04 — Recovery design and verified restore](04-recovery-design-and-verified-restore/README.md) | [2](../../domains/02-reliability-business-continuity/README.md) | yes | < $1.20 | RTO/RPO measurement: snapshot restore, point-in-time recovery, cross-Region replica lag under burst load — every step proves the claim with data |
-| [05 — Encryption, secrets, audit, and compliance evidence](05-data-protection-and-audit/README.md) | [4](../../domains/04-security-compliance/README.md) | yes | < $0.35 | Covers the non-IAM half of Domain 4: prove encryption in effect, compare Secrets Manager with SSM SecureString, read audit evidence, and read a Config rule's compliance state |
-| [06 — IaC plan, state, and drift](06-iac-plan-state-and-drift/README.md) | [3](../../domains/03-deployment-provisioning-automation/README.md) | yes | < $0.10 | Domain 3 mechanics: read a plan, detect drift, import vs recreate, state locking, Terragrunt multi-stack — with real AWS resources |
+| Lab | Drills | Domains | Live AWS | Est. cost/day | Purpose |
+|---|---|---|---|---:|---|
+| [01 — Disposable instance, alarm, and the OpenTofu loop](01-disposable-alarm-and-iac/README.md) | DR1, DR2, DR3 | [1](../../domains/01-monitoring-logging-analysis-remediation-performance-optimization/README.md), [3](../../domains/03-deployment-provisioning-automation/README.md) | yes | < $0.50 | A disposable alarm target to replace the read-only study alarm, and the Domain 3 plan/state exercise against the same small architecture |
+| [02 — Isolated network reachability, ALB health, and Flow Logs](02-network-reachability/README.md) | DR13, DR14, DR15 | [5](../../domains/05-networking-content-delivery/README.md), [2](../../domains/02-reliability-business-continuity/README.md) | yes | < $0.75 | Makes the source of an HTTP 503 deterministic, so "which component produced it" becomes answerable rather than guessable |
+| [03 — IAM policy evaluation and the AccessDenied trace](03-iam-policy-evaluation/README.md) | DR10 | [4](../../domains/04-security-compliance/README.md) | no | $0 | The reasoning skill behind `AccessDenied`, with no infrastructure at all |
+| [04 — Recovery design and verified restore](04-recovery-design-and-verified-restore/README.md) | DR7, DR8, DR9 | [2](../../domains/02-reliability-business-continuity/README.md) | yes | < $1.20 | RTO/RPO measurement: snapshot restore, point-in-time recovery, cross-Region replica lag under burst load — every step proves the claim with data |
+| [05 — Encryption, secrets, audit, and compliance evidence](05-data-protection-and-audit/README.md) | DR10, DR11, DR12 | [4](../../domains/04-security-compliance/README.md) | yes | < $0.35 | Covers the non-IAM half of Domain 4: prove encryption in effect, compare Secrets Manager with SSM SecureString, read audit evidence, and read a Config rule's compliance state |
+| [06 — IaC plan, state, and drift](06-iac-plan-state-and-drift/README.md) | DR4, DR5, DR6 | [3](../../domains/03-deployment-provisioning-automation/README.md) | yes | < $0.10 | Domain 3 mechanics: read a plan, detect drift, import vs recreate, state locking, Terragrunt multi-stack — with real AWS resources |
 
-Labs 01, 02, 04, 05, and 06 require playground or personal-account access. **Lab 03 does not**, so it
-remains runnable after playground access ends on 2026-10-15.
+The Drills column is the single source of truth for the drill→lab mapping (many-to-many; plan [2026-12-17-drill-lab-linking](../../../.agents/plans/2026-12-17-drill-lab-linking.md)). Each drill file carries the matching back-link line in its body.
+
+Labs 01, 02, 04, 05, and 06 require personal-account access. **Lab 03 does not**, so it
+remains runnable without any live resources.
 
 ## Rules that apply to every lab
 
-- Confirm `aws sts get-caller-identity` before the first mutation. Use the authorized
-  playground profile; never a shared or production AppTweak account.
+- Confirm `aws sts get-caller-identity` before the first mutation. Use the personal lab
+  account profile (`personal-cloudops-lab`, region `eu-north-1`); never an employer account.
 - Show the exact command or HCL and explain target, expected change, cost, and cleanup
   before running it. Do not ask for blanket permission to run a script.
 - The existing CloudWatch alarm attached to a live EC2 workload is **not** a lab
@@ -53,10 +55,9 @@ remains runnable after playground access ends on 2026-10-15.
 
 | Account | Access window | Current / forecast | Credit | Use for |
 |---------|---------------|-------------------|--------|---------|
-| **AppTweak Playground** | Until **2026-10-15** | ~$5 now, ~$50/mo forecast | N/A (shared) | Primary live-AWS window (Oct 5–13). Run full lab suite once. |
-| **Personal account** | Until **2027-04** (credit expiry) | $100 credit | $100 | Re-runs after Oct 15, cross-Region variations, extra iterations, post-exam retention. |
+| **Personal account** (`personal-cloudops-lab`) | Free plan; check sign-up date and plan end in week 0 (restart plan Part 6.1) | $0 due; $100 credits remaining as of 2026-12-17 | ~$100 | All live-AWS drills and labs, 2026-12 through the exam. |
 
-**Estimated one full pass (all 5 live labs, 9 days):** ~$3/day × 9 = **~$27** on playground, well under $50 forecast.
+**Estimated one full pass (all 5 live labs):** well under the $100 credit; the monthly budget alerts at $10 and $25 (restart plan Part 6.1) are the guardrail, not the credit balance.
 
 **Per-lab daily cost ceiling** (from the table above):
 - Lab 01: < $0.50
@@ -65,7 +66,7 @@ remains runnable after playground access ends on 2026-10-15.
 - Lab 05: < $0.35
 - Lab 06: < $0.10
 
-If playground spend approaches the forecast, shift remaining runs to personal account. The credit covers months of extra practice.
+If spend approaches the monthly budget alert, tear down and re-run labs in smaller pieces. The credit covers months of extra practice.
 
 ## Adding a lab
 

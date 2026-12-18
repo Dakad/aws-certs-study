@@ -10,7 +10,7 @@
 # principal so this role cannot be assumed by anyone else.
 #
 # Required environment:
-#   AWS_PROFILE   authorized playground or personal-account profile
+#   AWS_PROFILE   personal lab account profile (`personal-cloudops-lab`)
 #
 set -euo pipefail
 
