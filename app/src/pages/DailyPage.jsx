@@ -1,3 +1,5 @@
+// DEPRECATED — v1 design. Superseded by ../v2/DailyPage.jsx; scheduled for
+// removal (TODO in AGENTS.md). Do not extend; new app work goes in the v2 page.
 import { useEffect, useMemo, useState } from "react";
 import { loadTests } from "../lib/content.js";
 import { load, save, copyText } from "../lib/store.js";

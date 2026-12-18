@@ -1,3 +1,5 @@
+// DEPRECATED — v1 design. Superseded by ../v2/DrillsPage.jsx; scheduled for
+// removal (TODO in AGENTS.md). Do not extend; new app work goes in the v2 page.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { loadDrills } from "../lib/content.js";
 import { load, save, copyText } from "../lib/store.js";
