@@ -89,6 +89,14 @@ export default function DailyPageV2() {
     return [...s].sort((a, b) => a - b);
   }, [pool]);
 
+  // Questions per domain in the full pool, so the chips carry counts like the
+  // Knowledge and Drills selectors.
+  const domainCounts = useMemo(() => {
+    const counts = new Map();
+    for (const p of pool) if (p.domain) counts.set(p.domain, (counts.get(p.domain) ?? 0) + 1);
+    return counts;
+  }, [pool]);
+
   const filteredPool = useMemo(
     () =>
       domainFilter.size === 0
@@ -228,7 +236,7 @@ export default function DailyPageV2() {
               className={"btn text-xs " + (domainFilter.has(d) ? "btn-primary" : "")}
               onClick={() => toggleDomain(d)}
             >
-              {DOMAIN_LABEL[d]}
+              {DOMAIN_LABEL[d]} ({domainCounts.get(d) ?? 0})
             </button>
           ))}
         </div>

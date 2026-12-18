@@ -3,6 +3,7 @@ import { loadDrills } from "../../lib/content.js";
 import { load, save, copyText } from "../../lib/store.js";
 import InlineCode from "../../components/InlineCode.jsx";
 import ClampText from "../../components/ClampText.jsx";
+import { DOMAIN_LABEL } from "../../lib/domains.js";
 
 // v2 Drills page: a domain-chip strip on top (the only domain switcher), a
 // sidebar drill list (the only drill switcher), and the open drill workspace
@@ -358,32 +359,30 @@ export default function DrillsPageV2({ route = "" }) {
 
   return (
     <div className="space-y-4">
-      {/* Domain strip: the only domain switcher; lab facts live only here. */}
-      <div className="card flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-          Domains:
+      {/* Domain strip: the only domain switcher; lab facts live only here.
+          Same chip pattern as the Knowledge and Daily selectors. */}
+      <div className="card flex flex-wrap items-center gap-1.5 text-xs">
+        <span className="mr-1 font-semibold uppercase tracking-wide text-slate-500">
+          Exam domain
         </span>
-        <div className="flex flex-wrap gap-1">
-          {files.map((file) => {
-            const active = file.id === current?.id;
-            const subtitle = domainSubtitle(file.title);
-            return (
-              <button
-                key={file.id}
-                type="button"
-                className={"btn " + (active ? "btn-primary" : "")}
-                onClick={() => selectFile(file.id)}
-              >
-                <span className="flex flex-col items-start leading-tight">
-                  <span>{fileLabel(file.id)}</span>
-                  {active && subtitle && (
-                    <span className="text-[11px] font-normal opacity-70">{subtitle}</span>
-                  )}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        {files.map((file) => {
+          const active = file.id === current?.id;
+          const d = Number(String(file.id).match(/^domain-(\d+)$/)?.[1] ?? NaN);
+          const subtitle = domainSubtitle(file.title);
+          return (
+            <button
+              key={file.id}
+              type="button"
+              title={subtitle || undefined}
+              className={"btn text-xs " + (active ? "btn-primary" : "")}
+              onClick={() => selectFile(file.id)}
+            >
+              {DOMAIN_LABEL[d]
+                ? `${DOMAIN_LABEL[d]} (${file.drills?.length ?? 0})`
+                : fileLabel(file.id)}
+            </button>
+          );
+        })}
       </div>
 
       <div className="md:flex md:items-start md:gap-4">
