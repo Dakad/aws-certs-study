@@ -381,9 +381,8 @@ export default function TestsPageV2({ route = "", variant = "v1" }) {
             )}
             {attempt.timed && !submitted && (
               <span className={"mono " + (elapsedSec > allowedSec ? "text-rose-400" : "text-slate-300")}>
-                {fmtClock(Math.max(0, allowedSec - elapsedSec))} left of{" "}
-                {Math.round(allowedSec / 60)} min
-                {elapsedSec > allowedSec ? " (overtime)" : ""}
+                {fmtClock(elapsedSec)} / {Math.round(allowedSec / 60)} min
+                {elapsedSec > allowedSec ? ` (+${fmtClock(elapsedSec - allowedSec)} over)` : ""}
               </span>
             )}
             {!submitted ? (
