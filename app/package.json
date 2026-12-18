@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "parse-check": "node scripts/parse-check.mjs",
+    "schedule-check": "node scripts/schedule-sync-check.mjs",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

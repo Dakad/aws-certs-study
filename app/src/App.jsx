@@ -7,6 +7,7 @@ import KnowledgePage from "./pages/KnowledgePage.jsx";
 import DailyPageV2 from "./pages/v2/DailyPage.jsx";
 import TestsPageV2 from "./pages/v2/TestsPage.jsx";
 import DrillsPageV2 from "./pages/v2/DrillsPage.jsx";
+import HomePage from "./pages/v2/HomePage.jsx";
 
 const THEMES = ["paper", "coffee", "phosphor", "riso"];
 
@@ -18,6 +19,7 @@ function themeFromUrl() {
 }
 
 const BASE_ROUTES = [
+  { hash: "#home", label: "Home", Component: HomePage },
   { hash: "#daily", label: "Daily 10", Component: DailyPage },
   { hash: "#tests", label: "Tests", Component: TestsPage },
   { hash: "#drills", label: "Drills", Component: DrillsPage },
@@ -68,8 +70,10 @@ export default function App() {
   const [loc, setLoc] = useState(() => {
     if (!window.location.hash) {
       // v2 is the current design; v1 is deprecated (TODO in AGENTS.md) but
-      // stays routable until removed. The stored choice still wins.
-      return { variant: load("variant", "v2") === "v2" ? "v2" : "v1", page: "daily" };
+      // stays routable until removed. The stored choice still wins. Home is
+      // the entry page for both variants: it is schedule-only and renders the
+      // same component either way.
+      return { variant: load("variant", "v2") === "v2" ? "v2" : "v1", page: "home" };
     }
     return parseHash(window.location.hash);
   });
