@@ -95,33 +95,42 @@ function EntryList({ list, activeId, onSelect, groupRoot }) {
     <button
       key={e.id}
       type="button"
-      className={"btn w-full justify-start " + (activeId === e.id ? "btn-primary" : "")}
+      className={
+        "block w-full truncate rounded px-2 py-1 text-left text-sm hover:bg-slate-800/70 " +
+        (activeId === e.id ? "bg-slate-800 font-medium text-sky-400" : "")
+      }
       title={e.path}
       onClick={() => onSelect(e.id)}
     >
-      <span className="truncate text-left">{e.title}</span>
+      {e.title}
     </button>
   );
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-0.5">
       {[...dirs.entries()].map(([dir, docs]) => {
         if (docs.length < 2) return entryButton(docs[0]);
         const open = !collapsed.has(dir);
         const rel = dir.startsWith(`${groupRoot}/`) ? dir.slice(groupRoot.length + 1) : dir;
+        // "01-networking/01-ip-addressing" -> "NETWORKING / IP ADDRESSING":
+        // drop ordering prefixes and hyphens; CSS uppercases the rest.
+        const label = rel
+          .split("/")
+          .map((seg) => seg.replace(/^\d+-/, "").replace(/-/g, " "))
+          .join(" / ");
         return (
           <div key={dir}>
             <button
               type="button"
-              className="flex w-full items-baseline gap-2 text-left"
+              className="flex w-full items-baseline gap-2 px-2 py-0.5 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500 hover:text-slate-300"
               aria-expanded={open}
               onClick={() => toggle(dir)}
             >
-              <span className="w-3 shrink-0 text-slate-400">{open ? "▾" : "▸"}</span>
-              <span className="mono truncate text-xs text-slate-400">{rel}</span>
-              <span className="text-xs text-slate-500">({docs.length})</span>
+              <span className="w-3 shrink-0">{open ? "▾" : "▸"}</span>
+              <span className="truncate">{label}</span>
+              <span className="ml-auto shrink-0 text-slate-500">({docs.length})</span>
             </button>
             {open && (
-              <div className="ml-3 flex flex-col gap-1 border-l border-slate-800 pl-2">
+              <div className="ml-2 flex flex-col gap-0.5 border-l border-slate-700/60 pl-2">
                 {docs.map(entryButton)}
               </div>
             )}
@@ -249,7 +258,7 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
 
   return (
     <div className="md:flex md:items-start md:gap-4">
-      <aside className="mb-4 shrink-0 md:sticky md:top-4 md:mb-0 md:w-60">
+      <aside className="mb-4 shrink-0 md:sticky md:top-4 md:mb-0 md:w-72 lg:w-80">
         <input
           className="input mb-2 w-full"
           type="search"
