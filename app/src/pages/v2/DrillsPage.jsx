@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { loadDrills } from "../../lib/content.js";
-import { load, save, copyText } from "../../lib/store.js";
+import { load, save, remove, copyText } from "../../lib/store.js";
 import InlineCode from "../../components/InlineCode.jsx";
 import ClampText from "../../components/ClampText.jsx";
 import { DOMAIN_LABEL } from "../../lib/domains.js";
@@ -12,6 +12,8 @@ import { DOMAIN_LABEL } from "../../lib/domains.js";
 // duplication goes away when v1 is retired.
 
 const LOG_KEY = "drill-log";
+// Persisted clock state per drill id, so a reload does not lose live timers.
+const TIMERS_KEY = "drill-timers";
 const RATINGS = ["passed", "shaky", "failed"];
 
 const RATING_CLASS = {
@@ -49,8 +51,15 @@ function DrillCard({
 }) {
   const [revealedRows, setRevealedRows] = useState(() => new Set());
   const [showGoodAnswer, setShowGoodAnswer] = useState(false);
-  const [rating, setRating] = useState("");
-  const [note, setNote] = useState("");
+  // Unlogged attempt rating/note is a per-drill draft: it survives reloads and
+  // is consumed (cleared) when the attempt is logged.
+  const draftKey = `drill-draft:${drill.id}`;
+  const [rating, setRating] = useState(() => load(draftKey, {}).rating ?? "");
+  const [note, setNote] = useState(() => load(draftKey, {}).note ?? "");
+  useEffect(() => {
+    if (rating || note) save(draftKey, { rating, note });
+    else remove(draftKey);
+  }, [draftKey, rating, note]);
 
   const revealNextRow = () => {
     setRevealedRows((prev) => {
@@ -84,6 +93,9 @@ function DrillCard({
       rating,
       note,
     });
+    // The draft is consumed by logging; start the next attempt clean.
+    setRating("");
+    setNote("");
   };
 
   const overrun = elapsed > drill.minutes * 60;
@@ -285,8 +297,13 @@ export default function DrillsPageV2({ route = "" }) {
 
   // One timer per drill id, owned here: a running clock survives selecting
   // another drill, and the sidebar marks exactly the drills whose clock is
-  // live (running) or held (paused with elapsed > 0).
-  const [timers, setTimers] = useState({});
+  // live (running) or held (paused with elapsed > 0). Persisted, so a reload
+  // resumes it: a running clock keeps its stored startedAt (wall-clock, same
+  // semantics as the test timer), a paused one keeps its elapsed seconds.
+  const [timers, setTimers] = useState(() => load(TIMERS_KEY, {}));
+  useEffect(() => {
+    save(TIMERS_KEY, timers);
+  }, [timers]);
   const [, setTimerTick] = useState(0);
   const anyRunning = Object.values(timers).some((t) => t.running);
   useEffect(() => {
@@ -443,6 +460,7 @@ export default function DrillsPageV2({ route = "" }) {
         <main className="min-w-0 flex-1 space-y-4">
           {openDrill ? (
             <DrillCard
+              key={openDrill.id}
               drill={openDrill}
               setActiveControls={setActiveControls}
               elapsed={liveElapsed(openDrill.id)}
