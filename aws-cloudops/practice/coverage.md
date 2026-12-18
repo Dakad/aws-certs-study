@@ -50,7 +50,7 @@ Services with no question yet are the blanks the domain sets and mocks must fill
 
 ## Question → knowledge node
 
-Question IDs are `set:question` (see header); node IDs are the front-matter `id:` of knowledge pages. A "—" cell records a coverage gap: no node page exists yet for that question's focus, and the gap is the point of the cell. The app renders these as review links next to missed questions (dev builds only). Pilot: domain set 1, mapped 2026-12-18 per plan 2026-12-18-quiz-node-links.
+Question IDs are `set:question` (see header); node IDs are the front-matter `id:` of knowledge pages. A "—" cell records a coverage gap: no node page exists yet for that question's focus, and the gap is the point of the cell. The app renders these as review links next to missed questions (dev builds only). Pilot: domain set 1, mapped 2026-12-18 per plan 2026-12-18-quiz-node-links; all sets mapped 2026-12-18 per plan 2026-12-18-coverage-remaining-sets-dynamodb. A cell links the node that is the review home for the question's focus — the canonical node for the service area under test, plus a concept node when one covers the tested distinction. The "—" cells mark the node-less areas: VPC networking (NACLs, Flow Logs, peering, endpoints, DNS Firewall), Route 53, CloudFront, WAF, CloudFormation, Auto Scaling, ECS/CodeDeploy, ElastiCache, AWS Backup, Image Builder, ACM, Macie, Network Firewall, Global Accelerator, and Site-to-Site VPN.
 
 | Question | Knowledge nodes |
 |---|---|
@@ -71,4 +71,136 @@ Question IDs are `set:question` (see header); node IDs are the front-matter `id:
 | D1:15 | cloudwatch |
 | D1:16 | cloudwatch, elb |
 | D1:17 | cloudwatch, ec2 |
-| D1:18 | — |
+| D1:18 | dynamodb |
+| S1:1 | cloudtrail |
+| S1:2 | — |
+| S1:3 | cloudwatch, ec2 |
+| S1:4 | recovery-objectives-and-verification |
+| S1:5 | — |
+| S1:6 | — |
+| S1:7 | secretsmanager |
+| S1:8 | cloudwatch, ec2 |
+| S1:9 | cloudwatch |
+| S1:10 | — |
+| S1:11 | rds |
+| S1:12 | — |
+| S1:13 | iam |
+| S1:14 | eventbridge, sns |
+| S1:15 | — |
+| S1:16 | ssm-automation |
+| S1:17 | cloudwatch |
+| S1:18 | — |
+| S1:19 | — |
+| S1:20 | — |
+| S1:21 | — |
+| S1:22 | ec2 |
+| S1:23 | config, ssm-automation |
+| S1:24 | s3 |
+| S1:25 | ssm-automation |
+| S1:26 | rds |
+| S1:27 | dynamodb |
+| S1:28 | — |
+| S1:29 | — |
+| S1:30 | — |
+| S2:1 | cloudwatch |
+| S2:2 | guardduty |
+| S2:3 | — |
+| S2:4 | — |
+| S2:5 | — |
+| S2:6 | — |
+| S2:7 | config |
+| S2:8 | — |
+| S2:9 | cloudwatch |
+| S2:10 | cloudwatch, elb |
+| S2:11 | — |
+| S2:12 | ssm-automation |
+| S2:13 | — |
+| S2:14 | iam, effective-authorization-evaluation |
+| S2:15 | elb |
+| S2:16 | rds |
+| S2:17 | cloudwatch |
+| S2:18 | cloudwatch, ec2 |
+| S2:19 | — |
+| S2:20 | — |
+| S2:21 | kms |
+| S2:22 | — |
+| S2:23 | cloudwatch, ec2 |
+| S2:24 | — |
+| S2:25 | ssm-automation |
+| S2:26 | ec2 |
+| S2:27 | ec2 |
+| S2:28 | kms, effective-authorization-evaluation |
+| S2:29 | — |
+| S2:30 | — |
+| D2:1 | s3 |
+| D2:2 | — |
+| D2:3 | — |
+| D2:4 | — |
+| D2:5 | dynamodb |
+| D2:6 | rds |
+| D2:7 | elb |
+| D2:8 | — |
+| D2:9 | — |
+| D2:10 | — |
+| D2:11 | s3 |
+| D2:12 | — |
+| D2:13 | — |
+| D2:14 | — |
+| D2:15 | rds |
+| D2:16 | dynamodb, elb |
+| D2:17 | rds |
+| D2:18 | — |
+| D3:1 | ssm-automation |
+| D3:2 | ssm-automation |
+| D3:3 | ssm-automation |
+| D3:4 | eventbridge |
+| D3:5 | — |
+| D3:6 | — |
+| D3:7 | — |
+| D3:8 | — |
+| D3:9 | — |
+| D3:10 | — |
+| D3:11 | — |
+| D3:12 | — |
+| D3:13 | ssm-automation |
+| D3:14 | ssm-automation |
+| D3:15 | — |
+| D3:16 | lambda |
+| D3:17 | ssm-automation |
+| D3:18 | — |
+| D4:1 | organizations, effective-authorization-evaluation |
+| D4:2 | cloudtrail |
+| D4:3 | inspector |
+| D4:4 | iam |
+| D4:5 | kms |
+| D4:6 | kms |
+| D4:7 | secretsmanager |
+| D4:8 | — |
+| D4:9 | config |
+| D4:10 | guardduty |
+| D4:11 | — |
+| D4:12 | securityhub |
+| D4:13 | organizations, effective-authorization-evaluation |
+| D4:14 | kms |
+| D4:15 | organizations, config |
+| D4:16 | inspector, guardduty |
+| D4:17 | organizations, effective-authorization-evaluation |
+| D4:18 | iam, cloudtrail, securityhub |
+| D5:1 | — |
+| D5:2 | — |
+| D5:3 | — |
+| D5:4 | — |
+| D5:5 | — |
+| D5:6 | — |
+| D5:7 | — |
+| D5:8 | — |
+| D5:9 | — |
+| D5:10 | — |
+| D5:11 | — |
+| D5:12 | — |
+| D5:13 | — |
+| D5:14 | — |
+| D5:15 | — |
+| D5:16 | — |
+| D5:17 | elb |
+| D5:18 | — |
