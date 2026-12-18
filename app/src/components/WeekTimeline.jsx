@@ -89,9 +89,7 @@ export default function WeekTimeline({ weeks, today, selected, onSelect }) {
               aria-pressed={isSelected}
               aria-label={`Week ${w.week}, ${w.dates}`}
               title={w.dates}
-              className={
-                "flex w-full cursor-pointer flex-wrap items-center justify-center gap-2 rounded px-1 py-1 hover:bg-slate-800/30"
-              }
+              className={"group flex w-full cursor-pointer flex-wrap items-center justify-center gap-2 rounded px-1 py-1"}
               style={{
                 gridRow: row + 1,
                 gridColumn: visualCol,
@@ -101,7 +99,7 @@ export default function WeekTimeline({ weeks, today, selected, onSelect }) {
               <span
                 data-dot
                 className={
-                  "flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 text-lg font-semibold " +
+                  "flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 text-lg font-semibold group-hover:border-sky-400 " +
                   // Text colors use the theme-overridden slate ramp (slate-100/300/400)
                   // so dots stay readable on every theme; slate-200 is not themed.
                   (isSelected
@@ -113,11 +111,14 @@ export default function WeekTimeline({ weeks, today, selected, onSelect }) {
                   (st === "now" ? " outline outline-2 outline-offset-2 outline-sky-300" : "")
                 }
               >
-                {w.week}
+                W{w.week}
               </span>
               <span
                 className={
-                  "text-xs " + (isSelected ? "font-medium text-slate-100" : "text-slate-400")
+                  // The chip background matches the card, so the dashed
+                  // connector passes behind the label instead of through it.
+                  "rounded bg-slate-900 px-1 text-xs " +
+                  (isSelected ? "font-medium text-slate-100" : "text-slate-400")
                 }
               >
                 {w.dates}

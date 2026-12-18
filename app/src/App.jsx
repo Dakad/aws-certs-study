@@ -149,7 +149,7 @@ export default function App() {
     <div className="min-h-screen px-[5%] py-4">
       <header className="mb-4 flex flex-wrap items-center gap-2">
         <h1 className="mr-auto text-lg font-semibold">SOA-C03 practice</h1>
-        <nav className="flex gap-1">
+        <nav className="flex flex-wrap gap-1">
           {ROUTES.map((r) => (
             <a
               key={r.hash}
