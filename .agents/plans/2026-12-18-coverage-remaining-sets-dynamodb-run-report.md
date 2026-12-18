@@ -19,6 +19,7 @@
 ## Verification
 
 - `mise run app:parse`, `app:schedule`, `app:lint`, `app:test`, `app:build` all green.
+- `mise run graph:check` caught the new service node (atlas header count 19 → 20); `graph:generate` re-synced `relationships/service-graph.md` (the four focused diagrams are unchanged — the DynamoDB node declares no `related:` edges yet).
 - Negative test: injected bogus node id `bogus-node-xyz` into S1:1; `app:parse` failed with exactly that problem, then the file was restored clean and the gate passed again.
 
 ## Remaining gaps (not this run)

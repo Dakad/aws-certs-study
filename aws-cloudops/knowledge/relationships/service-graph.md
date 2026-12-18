@@ -4,7 +4,7 @@
 > [!NOTE]
 > This is a derived view of canonical service front matter. The four focused diagrams favor readable study paths over an unreadable all-edges chart; do not use this file as the source of truth.
 
-19 canonical service nodes and 41 directed, typed relationships.
+20 canonical service nodes and 41 directed, typed relationships.
 
 Each arrow reads left to right: `source --relation--> target`. Only outgoing edges from the named hub are included in each focused view.
 
