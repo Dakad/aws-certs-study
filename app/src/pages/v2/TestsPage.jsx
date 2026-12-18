@@ -455,8 +455,11 @@ export default function TestsPageV2({ route = "", variant = "v1" }) {
                           type="button"
                           className={
                             "btn px-2 py-0.5 text-xs " +
-                            (focusQ.n === q.n ? "btn-primary" : "") +
-                            (answered && focusQ.n !== q.n ? "border-sky-700" : "")
+                            (focusQ.n === q.n
+                              ? "btn-primary"
+                              : answered
+                                ? "border-sky-600 bg-sky-700/20"
+                                : "")
                           }
                           onClick={() => focusQuestion(q.n)}
                         >
