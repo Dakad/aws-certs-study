@@ -15,7 +15,7 @@ Provision and maintain cloud resources reliably, diagnose deployment failures, a
 | **3.1 — Provision and maintain cloud resources** | Image pipelines, CloudFormation/CDK, deployment failure analysis, cross-account/Region sharing, deployment strategies, and third-party IaC including Terraform. The hands-on path here uses OpenTofu and distinguishes Terragrunt's composition role. | [Provision and maintain](01-task-3-1-provision-maintain.md) |
 | **3.2 — Automate the management of existing resources** | Systems Manager operational workflows and event-driven automation using services such as Lambda, S3 notifications, and EventBridge. | [Operational automation](02-task-3-2-automation.md) |
 
-Use the [Domain 3 contexts index](contexts/README.md) for reusable deployment and automation scenarios. The task guides provide practice and checks; learner results remain in the progress notes below and [`PROGRESS.md`](../../../PROGRESS.md).
+Use the [Domain 3 contexts index](contexts/README.md) for reusable deployment and automation scenarios, the graph-native [AWS Systems Manager Automation node](../../knowledge/services/ssm-automation/README.md), and the [imported Systems Manager notes](../../knowledge/services/10-management-governance/15-systems-manager/README.md) for the broader SSM toolset (Run Command, State Manager, Patch Manager, Session Manager, Parameter Store). The task guides provide practice and checks; learner results remain in the progress notes below and [`PROGRESS.md`](../../../PROGRESS.md).
 
 ## Services
 
