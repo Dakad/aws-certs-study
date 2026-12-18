@@ -323,22 +323,6 @@ export default function DailyPageV2() {
                 {weightLabel(weightOf(history[current.id]))}
               </p>
             </div>
-            {chosen !== undefined && current.key && (
-              <div className="card space-y-2 text-sm">
-                <p
-                  className={
-                    "font-medium " +
-                    (current.key.letter === chosen ? "text-emerald-400" : "text-rose-400")
-                  }
-                >
-                  {current.key.letter === chosen
-                    ? "Right."
-                    : `Wrong — the key is ${current.key.letter ?? "?"}.`}
-                </p>
-                <p className="text-slate-300">{current.key.explanation}</p>
-                {current.key.source && <SourceLine source={current.key.source} />}
-              </div>
-            )}
           </aside>
 
           {/* Question workspace. */}
@@ -360,6 +344,22 @@ export default function DailyPageV2() {
               disabled={chosen !== undefined}
               onChoose={choose}
             />
+            {chosen !== undefined && current.key && (
+              <div className="space-y-2 border-t border-slate-800 pt-3 text-sm">
+                <p
+                  className={
+                    "font-medium " +
+                    (current.key.letter === chosen ? "text-emerald-400" : "text-rose-400")
+                  }
+                >
+                  {current.key.letter === chosen
+                    ? "Right."
+                    : `Wrong — the key is ${current.key.letter ?? "?"}.`}
+                </p>
+                <p className="text-slate-300">{current.key.explanation}</p>
+                {current.key.source && <SourceLine source={current.key.source} />}
+              </div>
+            )}
             <div className="flex items-center gap-2 border-t border-slate-800 pt-3">
               <button
                 type="button"
