@@ -1,3 +1,6 @@
+---
+domains: [5]
+---
 # IP addressing troubleshooting
 
 Most CIDR problems surface as one of two symptoms: a subnet runs out of addresses, or two networks cannot connect.

@@ -1,3 +1,6 @@
+---
+domains: [4]
+---
 # Lab 05 — Data protection, secrets, and audit evidence
 
 **Exam domain:** [4. Security and Compliance](../../../domains/04-security-compliance/README.md) (16%)

@@ -1,3 +1,6 @@
+---
+domains: [4]
+---
 # IAM concepts
 
 > [!IMPORTANT]

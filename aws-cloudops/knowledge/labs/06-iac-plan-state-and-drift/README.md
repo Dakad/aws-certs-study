@@ -1,3 +1,6 @@
+---
+domains: [3]
+---
 # Lab 06 — IaC Plan, State, and Drift
 
 **Exam domain:** [3. Deployment and automation](../../../domains/03-deployment-provisioning-automation/README.md) (22%)  

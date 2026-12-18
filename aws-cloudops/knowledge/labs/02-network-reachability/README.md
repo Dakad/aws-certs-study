@@ -1,3 +1,6 @@
+---
+domains: [2, 5]
+---
 # Lab 02 — Isolated network reachability, ALB health, and Flow Logs
 
 **Exam domain:** [5. Networking and Content Delivery](../../../domains/05-networking-content-delivery/README.md) (18%), with a [Domain 2.2](../../../domains/02-reliability-business-continuity/02-task-2-2-high-availability-resilience.md) overlap on ALB health checks

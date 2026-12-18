@@ -1,3 +1,6 @@
+---
+domains: [2, 4]
+---
 # Lab 04 — Recovery Design and Verified Restore
 
 **Exam domains:** [2. Reliability and business continuity](../../../domains/02-reliability-business-continuity/README.md) (20%) and [4. Security and compliance](../../../domains/04-security-compliance/README.md) (18%)

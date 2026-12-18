@@ -1,3 +1,6 @@
+---
+domains: [4]
+---
 # IAM exam traps
 
 Recurring mistakes candidates make, and what AWS actually does.

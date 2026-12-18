@@ -1,3 +1,6 @@
+---
+domains: [4]
+---
 # Lab 03 — IAM policy evaluation and the AccessDenied trace
 
 **Exam domain:** [4. Security and Compliance](../../../domains/04-security-compliance/README.md) (16%)

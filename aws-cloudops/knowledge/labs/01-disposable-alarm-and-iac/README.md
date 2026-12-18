@@ -1,3 +1,6 @@
+---
+domains: [1, 3]
+---
 # Lab 01 — Disposable instance, CloudWatch alarm, and the OpenTofu loop
 
 **Exam domains:** [1. Monitoring](../../../domains/01-monitoring-logging-analysis-remediation-performance-optimization/README.md) (22%) and [3. Deployment and automation](../../../domains/03-deployment-provisioning-automation/README.md) (22%)
