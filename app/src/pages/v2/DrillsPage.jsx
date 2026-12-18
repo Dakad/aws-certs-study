@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadDrills } from "../../lib/content.js";
 import { load, save, copyText } from "../../lib/store.js";
 import InlineCode from "../../components/InlineCode.jsx";
@@ -35,7 +35,7 @@ function domainSubtitle(title) {
   return (title ?? "").replace(/^Domain \d+ drills?:\s*/i, "").trim();
 }
 
-function DrillCard({ drill, setActiveControls, addLogEntry }) {
+function DrillCard({ drill, setActiveControls, addLogEntry, onTimerState }) {
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(false);
   const [revealedRows, setRevealedRows] = useState(() => new Set());
@@ -44,6 +44,15 @@ function DrillCard({ drill, setActiveControls, addLogEntry }) {
   const [note, setNote] = useState("");
   const startedRef = useRef(null);
   const elapsedRef = useRef(0);
+
+  // Timer state for the sidebar nav: running / paused / idle (idle = never
+  // started or reset). Reported on every transition and cleared on unmount so
+  // closing or switching a drill drops its label.
+  const timerState = running ? "running" : elapsed > 0 ? "paused" : "idle";
+  useEffect(() => {
+    onTimerState(drill.id, timerState);
+    return () => onTimerState(drill.id, "idle");
+  }, [drill.id, timerState, onTimerState]);
 
   useEffect(() => {
     if (!running) return undefined;
@@ -308,6 +317,19 @@ export default function DrillsPageV2({ route = "" }) {
     activeControlsRef.current = controls;
   };
 
+  // Live timer state per drill id, fed by DrillCard; absent = idle.
+  const [timerState, setTimerState] = useState({});
+  const onTimerState = useCallback((id, state) => {
+    setTimerState((prev) => {
+      const next = state === "idle" ? undefined : state;
+      if (prev[id] === next) return prev;
+      const copy = { ...prev };
+      if (next === undefined) delete copy[id];
+      else copy[id] = next;
+      return copy;
+    });
+  }, []);
+
   const addLogEntry = (entry) => {
     setLog((prev) => {
       const next = [...prev, entry];
@@ -410,7 +432,12 @@ export default function DrillsPageV2({ route = "" }) {
                     </span>
                     <span className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
                       {drill.task} · {drill.minutes} min
-                      {open && <span className="text-rose-400">● Active</span>}
+                      {timerState[drill.id] === "running" && (
+                        <span className="text-rose-400">● Active</span>
+                      )}
+                      {timerState[drill.id] === "paused" && (
+                        <span className="text-amber-400">● Paused</span>
+                      )}
                       {rating && <span className={RATING_CLASS[rating]}>last: {rating}</span>}
                     </span>
                   </button>
@@ -427,6 +454,7 @@ export default function DrillsPageV2({ route = "" }) {
             <DrillCard
               drill={openDrill}
               setActiveControls={setActiveControls}
+              onTimerState={onTimerState}
               addLogEntry={addLogEntry}
             />
           ) : (
