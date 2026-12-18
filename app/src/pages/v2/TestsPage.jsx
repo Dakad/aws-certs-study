@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { loadTests, loadMocks } from "../../lib/content.js";
 import { load, save, remove, copyText } from "../../lib/store.js";
+import { logMisses } from "../../lib/missLog.js";
 import { migrateAttempt, elapsedOf, bankClock, resumeClock } from "../../lib/attemptClock.js";
 import SourceLine from "../../components/SourceLine.jsx";
 import NodeLinks from "../../components/NodeLinks.jsx";
@@ -219,6 +220,19 @@ export default function TestsPageV2({ route = "" }) {
       timeUsedSec: elapsed,
       runningSince: null,
     });
+    // Same correctness rules as the scoring memo below; the miss log keeps the
+    // identity of each miss even after the attempt is reset or retaken.
+    if (test) {
+      const missed = [];
+      for (const q of test.questions) {
+        const key = test.keyByN.get(q.n);
+        const fullyRight = q.typed
+          ? (attempt.typedGrades[q.n] ?? 0) === 1
+          : Boolean(key?.letter && attempt.answers[q.n] === key.letter);
+        if (!fullyRight) missed.push({ fileId: test.id, n: q.n, domain: key?.domain ?? null, stem: q.stem });
+      }
+      if (missed.length) logMisses(missed, test.title);
+    }
     setConfirmUnanswered(false);
   };
 

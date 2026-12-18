@@ -3,6 +3,7 @@ import { load, save } from "./lib/store.js";
 import TestsPage from "./pages/v2/TestsPage.jsx";
 import DailyPage from "./pages/v2/DailyPage.jsx";
 import DrillsPage from "./pages/v2/DrillsPage.jsx";
+import MissLogPage from "./pages/v2/MissLogPage.jsx";
 import KnowledgePage from "./pages/KnowledgePage.jsx";
 import HomePage from "./pages/v2/HomePage.jsx";
 
@@ -22,13 +23,20 @@ const BASE_ROUTES = [
   { hash: "#drills", label: "Drills", Component: DrillsPage },
 ];
 
-// The knowledge center is dev-only (plan 2026-12-17-app-knowledge-center D4):
-// same gate as the mocks content in lib/content.js. In a production build
-// import.meta.env.DEV is false, so the nav entry and route are dropped and
-// the knowledge globs stay empty — no knowledge content ships.
-const ROUTES = import.meta.env.DEV
-  ? [...BASE_ROUTES, { hash: "#knowledge", label: "Knowledge", Component: KnowledgePage }]
-  : BASE_ROUTES;
+// The knowledge center and the miss log are dev-only (knowledge: plan
+// 2026-12-17-app-knowledge-center D4; miss log: same gate on 2026-12-18 —
+// the Pages build keeps the phone nav to the four study routes): same gate as
+// the mocks content in lib/content.js. In a production build
+// import.meta.env.DEV is false, so these nav entries and routes are dropped
+// and the knowledge/miss-log content stays out of the bundle.
+const DEV_ROUTES = import.meta.env.DEV
+  ? [
+      { hash: "#knowledge", label: "Knowledge", Component: KnowledgePage },
+      { hash: "#misses", label: "Miss log", Component: MissLogPage },
+    ]
+  : [];
+
+const ROUTES = [...BASE_ROUTES, ...DEV_ROUTES];
 
 const SHORTCUTS = [
   ["?", "show / hide this help"],

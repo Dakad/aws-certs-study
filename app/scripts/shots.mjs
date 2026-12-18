@@ -12,7 +12,7 @@
 //               and are normalized to the bare form here.
 //   full URL    "https://host/#tests" — captured as given; a theme is
 //               appended (?theme=…) only when the URL carries none.
-// With no targets, the five app pages are captured.
+// With no targets, the six app pages are captured.
 //
 // Usage: mise run app:shots -- [targets…] [--themes a,b] [--out DIR] [--url URL]
 //   or: node scripts/shots.mjs [same args]   (dev server must run for routes)
@@ -96,13 +96,15 @@ const acts = {
   },
 };
 
-// The five app pages, in gallery order.
+// The six app pages, in gallery order (knowledge and miss log are dev-only;
+// the harness captures them from the dev server like the v1-era gallery did).
 const PAGES = [
   { key: "home", hash: "#home", fullPage: true },
   { key: "tests", hash: "#tests" },
   { key: "drills", hash: "#drills" },
   { key: "daily", hash: "#daily" },
   { key: "knowledge", hash: "#knowledge" },
+  { key: "misses", hash: "#misses" },
 ];
 
 const sanitize = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "page";

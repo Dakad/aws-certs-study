@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { loadTests } from "../../lib/content.js";
 import { load, save, copyText } from "../../lib/store.js";
+import { logMisses } from "../../lib/missLog.js";
 import { DOMAIN_LABEL } from "../../lib/domains.js";
 import SourceLine from "../../components/SourceLine.jsx";
 import NodeLinks from "../../components/NodeLinks.jsx";
@@ -161,6 +162,7 @@ export default function DailyPageV2() {
 
   const finish = () => {
     const nextHistory = { ...history };
+    const missed = [];
     for (const p of drawn) {
       const key = p.key;
       const right = key?.letter && answers[p.id] === key.letter;
@@ -168,7 +170,9 @@ export default function DailyPageV2() {
       nextHistory[p.id] = right
         ? { lastCorrect: true, streak: (prev?.streak ?? 0) + 1 }
         : { lastCorrect: false, streak: 0 };
+      if (!right) missed.push({ fileId: p.fileId, n: p.q.n, domain: p.domain ?? null, stem: p.q.stem });
     }
+    if (missed.length) logMisses(missed, "Daily 10");
     setHistory(nextHistory);
     save(HISTORY_KEY, nextHistory);
     save(SESSION_KEY, null);
