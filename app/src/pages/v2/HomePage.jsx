@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { EXAM_DATE, EXAM_FACTS, WEEKS, WINDOW_START } from "../../lib/schedule.js";
 import { DOMAIN_LABEL } from "../../lib/domains.js";
 import { formatDay, parseISO, startOfToday, statusOf, WEEKDAYS } from "../../lib/dates.js";
@@ -28,16 +28,22 @@ function RichText({ text }) {
   );
 }
 
-export default function HomePage({ variant }) {
+export default function HomePage({ variant, route = "" }) {
   const today = useMemo(startOfToday, []);
   const examDate = useMemo(() => parseISO(EXAM_DATE), []);
   const windowStart = useMemo(() => parseISO(WINDOW_START), []);
 
   const currentWeek = WEEKS.find((w) => statusOf(w, today) === "now");
-  // Selected week drives the detail block; defaults to the current week.
-  const [selectedWeek, setSelectedWeek] = useState(() => currentWeek?.week ?? WEEKS[0].week);
-  const week = WEEKS.find((w) => w.week === selectedWeek) ?? currentWeek ?? WEEKS[0];
+  // The selected week lives in the URL ("#home/<n>"), like the Tests and
+  // Drills pages hold their sub-state in the hash; absent or unknown falls
+  // back to the current week. Clicking a dot or "Jump to current week"
+  // rewrites the hash and App's hashchange listener feeds it back as `route`.
+  const urlWeek = WEEKS.find((w) => route === `#home/${w.week}`);
+  const week = urlWeek ?? currentWeek ?? WEEKS[0];
   const weekStatus = statusOf(week, today);
+  const selectWeek = (n) => {
+    window.location.hash = `#${variant}/home${n === null ? "" : `/${n}`}`;
+  };
 
   const daysToExam = Math.round((examDate - today) / 86400000);
   const totalDays = Math.round((examDate - windowStart) / 86400000);
@@ -90,7 +96,7 @@ export default function HomePage({ variant }) {
           weeks={WEEKS}
           today={today}
           selected={week.week}
-          onSelect={setSelectedWeek}
+          onSelect={selectWeek}
         />
 
         <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-slate-700 pt-3">
@@ -101,13 +107,17 @@ export default function HomePage({ variant }) {
             <button
               type="button"
               className="btn px-2 py-0.5 text-xs"
-              onClick={() => setSelectedWeek(currentWeek?.week ?? WEEKS[0].week)}
+              onClick={() => selectWeek(null)}
             >
               Jump to current week
             </button>
           )}
           <span className="ml-auto text-xs text-slate-400">today is {WEEKDAYS[today.getDay()]}</span>
         </div>
+
+        <p className="mt-2 text-sm text-slate-300">
+          <RichText text={week.focus} />
+        </p>
 
         <div className="mt-3 flex flex-col gap-3">
           <div className="rounded border border-slate-700 bg-slate-950/40 p-3">
