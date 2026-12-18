@@ -28,7 +28,7 @@ function RichText({ text }) {
   );
 }
 
-export default function HomePage({ variant, route = "" }) {
+export default function HomePage({ route = "" }) {
   const today = useMemo(startOfToday, []);
   const examDate = useMemo(() => parseISO(EXAM_DATE), []);
   const windowStart = useMemo(() => parseISO(WINDOW_START), []);
@@ -42,7 +42,7 @@ export default function HomePage({ variant, route = "" }) {
   const week = urlWeek ?? currentWeek ?? WEEKS[0];
   const weekStatus = statusOf(week, today);
   const selectWeek = (n) => {
-    window.location.hash = `#${variant}/home${n === null ? "" : `/${n}`}`;
+    window.location.hash = `#home${n === null ? "" : `/${n}`}`;
   };
 
   const daysToExam = Math.round((examDate - today) / 86400000);
@@ -143,14 +143,14 @@ export default function HomePage({ variant, route = "" }) {
             <span key={d} className="contents">
               <a
                 className="btn px-2 py-0.5 text-xs"
-                href={`#${variant}/drills/domain-${d}`}
+                href={`#drills/domain-${d}`}
                 title={`Drills for ${DOMAIN_LABEL[d]}`}
               >
                 Drills {DOMAIN_LABEL[d].split(" ")[0]}
               </a>
               <a
                 className="btn px-2 py-0.5 text-xs"
-                href={`#${variant}/tests/SOA-C03-domain-${d}`}
+                href={`#tests/SOA-C03-domain-${d}`}
                 title={`Question set for ${DOMAIN_LABEL[d]}`}
               >
                 Set {DOMAIN_LABEL[d].split(" ")[0]}
@@ -171,13 +171,13 @@ export default function HomePage({ variant, route = "" }) {
         </div>
 
         <div className="mt-3 flex flex-wrap gap-2">
-          <a href={`#${variant}/daily`} className="btn btn-primary">
+          <a href="#daily" className="btn btn-primary">
             Resume: Daily 10
           </a>
-          <a href={`#${variant}/drills`} className="btn">
+          <a href="#drills" className="btn">
             Drills
           </a>
-          <a href={`#${variant}/tests`} className="btn">
+          <a href="#tests" className="btn">
             Tests
           </a>
         </div>

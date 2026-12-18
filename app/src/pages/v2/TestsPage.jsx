@@ -94,7 +94,7 @@ function QuestionBody({ q, test, chosen, locked, submitted, onChoose, typedGrade
   );
 }
 
-export default function TestsPageV2({ route = "", variant = "v1" }) {
+export default function TestsPageV2({ route = "" }) {
   const tests = useMemo(loadTests, []);
   const mocks = useMemo(loadMocks, []);
   const all = useMemo(() => [...tests, ...mocks], [tests, mocks]);
@@ -104,8 +104,7 @@ export default function TestsPageV2({ route = "", variant = "v1" }) {
   const urlId = route.startsWith("#tests/") ? route.slice("#tests/".length) : null;
   const selectedId = all.some((t) => t.id === urlId) ? urlId : all[0]?.id ?? null;
   const selectTest = (id) => {
-    const prefix = variant === "v2" ? "#v2" : "";
-    window.location.hash = id ? `${prefix}/tests/${id}` : `${prefix}/tests`;
+    window.location.hash = id ? `#tests/${id}` : "#tests";
   };
 
   const [view, setView] = useState(() => (load(VIEW_KEY, "scroll") === "focus" ? "focus" : "scroll"));

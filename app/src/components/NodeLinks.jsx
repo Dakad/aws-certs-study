@@ -8,7 +8,6 @@ export default function NodeLinks({ fileId, n, className = "" }) {
   if (!import.meta.env.DEV) return null;
   const nodes = nodesForQuestion(fileId, n);
   if (!nodes.length) return null;
-  const prefix = window.location.hash.startsWith("#v2") ? "#v2" : "#v1";
   return (
     <p className={"mt-1 text-xs text-slate-400 " + className}>
       Review:{" "}
@@ -19,7 +18,7 @@ export default function NodeLinks({ fileId, n, className = "" }) {
             {i > 0 ? ", " : ""}
             {entry ? (
               <a
-                href={`${prefix}/knowledge/${entry.id}`}
+                href={`#knowledge/${entry.id}`}
                 className="text-sky-400 hover:underline"
               >
                 {entry.title}

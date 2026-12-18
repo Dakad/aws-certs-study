@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
 import { load, save } from "./lib/store.js";
-import TestsPage from "./pages/TestsPage.jsx";
-import DailyPage from "./pages/DailyPage.jsx";
-import DrillsPage from "./pages/DrillsPage.jsx";
+import TestsPage from "./pages/v2/TestsPage.jsx";
+import DailyPage from "./pages/v2/DailyPage.jsx";
+import DrillsPage from "./pages/v2/DrillsPage.jsx";
 import KnowledgePage from "./pages/KnowledgePage.jsx";
-import DailyPageV2 from "./pages/v2/DailyPage.jsx";
-import TestsPageV2 from "./pages/v2/TestsPage.jsx";
-import DrillsPageV2 from "./pages/v2/DrillsPage.jsx";
 import HomePage from "./pages/v2/HomePage.jsx";
 
 const THEMES = ["paper", "coffee", "phosphor", "riso"];
@@ -33,13 +30,6 @@ const ROUTES = import.meta.env.DEV
   ? [...BASE_ROUTES, { hash: "#knowledge", label: "Knowledge", Component: KnowledgePage }]
   : BASE_ROUTES;
 
-// v2 redesigns live under "#v2/<page>"; legacy hashes ("#daily") mean v1.
-const V2_PAGES = {
-  "#daily": DailyPageV2,
-  "#tests": TestsPageV2,
-  "#drills": DrillsPageV2,
-};
-
 const SHORTCUTS = [
   ["?", "show / hide this help"],
   ["Esc", "close help"],
@@ -50,33 +40,20 @@ const SHORTCUTS = [
   ["r", "reveal the next hidden Find row (drills page)"],
 ];
 
-// Hash shapes: "#v1/daily", "#v2/drills/domain-4/DR12", and legacy
-// "#daily"/"#tests/x" (mapped to v1). Returns { variant, page } where page
-// is the hash without its leading "#" ("daily", "drills/domain-4/DR12").
+// Hash shapes: "#home", "#daily", "#tests/<id>", "#drills/<file>/<drill>".
+// The retired "#v1/…" and "#v2/…" prefixed forms still parse (old bookmarks
+// keep working); the app rewrites them to the bare canonical form.
 function parseHash(hash) {
-  const m = hash.match(/^#(v1|v2)(?:\/([a-z]+))?(?:\/(.*))?$/);
-  if (m) {
-    const variant = m[1];
-    const page = m[2] && ROUTES.some((r) => r.hash === `#${m[2]}`) ? m[2] : "daily";
-    const rest = (m[3] ?? "").replace(/^\/+|\/+$/g, "");
-    return { variant, page: rest ? `${page}/${rest}` : page };
-  }
-  const found = ROUTES.find((r) => hash === r.hash || hash.startsWith(r.hash + "/"));
-  return { variant: "v1", page: found ? hash.slice(1) : "daily" };
+  const bare = hash.replace(/^#(v1|v2)\//, "#");
+  const found = ROUTES.find((r) => bare === r.hash || bare.startsWith(r.hash + "/"));
+  return found ? bare.slice(1) : "daily";
 }
 
 export default function App() {
-  // Without a hash in the URL, restore the last-used variant from storage.
-  const [loc, setLoc] = useState(() => {
-    if (!window.location.hash) {
-      // v2 is the current design; v1 is deprecated (TODO in AGENTS.md) but
-      // stays routable until removed. The stored choice still wins. Home is
-      // the entry page for both variants: it is schedule-only and renders the
-      // same component either way.
-      return { variant: load("variant", "v2") === "v2" ? "v2" : "v1", page: "home" };
-    }
-    return parseHash(window.location.hash);
-  });
+  // Without a hash in the URL, open on Home.
+  const [page, setPage] = useState(() =>
+    window.location.hash ? parseHash(window.location.hash) : "home"
+  );
   const [showHelp, setShowHelp] = useState(false);
   const [theme, setTheme] = useState(() => themeFromUrl() ?? (() => {
     const saved = load("theme", "paper");
@@ -84,7 +61,7 @@ export default function App() {
   })());
 
   // Themes are palette overrides in index.css keyed by [data-theme]. The
-  // choice lives in the URL ("?theme=<name>"), like variant/page live in the
+  // choice lives in the URL ("?theme=<name>"), like the page lives in the
   // hash: shareable links, stable across reloads, updated on every cycle.
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -103,18 +80,17 @@ export default function App() {
   const cycleTheme = () =>
     setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]);
 
-  // Keep the URL canonical: "#v1/daily", "#v2/drills/domain-4/DR12", etc.
+  // Keep the URL canonical: "#daily", "#drills/domain-4/DR12", etc.
   useEffect(() => {
-    const onHash = () => setLoc(parseHash(window.location.hash));
+    const onHash = () => setPage(parseHash(window.location.hash));
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
   useEffect(() => {
-    const canonical = `#${loc.variant}/${loc.page}`;
+    const canonical = `#${page}`;
     if (canonical !== window.location.hash) window.location.hash = canonical;
-    save("variant", loc.variant); // remember the current version across visits
-  }, [loc]);
+  }, [page]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -133,17 +109,11 @@ export default function App() {
 
   const route = ROUTES.find(
     (r) =>
-      loc.page === r.hash.slice(1) || loc.page.startsWith(r.hash.slice(1) + "/")
+      page === r.hash.slice(1) || page.startsWith(r.hash.slice(1) + "/")
   );
-  const V2Component = loc.variant === "v2" ? V2_PAGES[route?.hash] : undefined;
-  const Active = V2Component ?? route?.Component ?? DailyPage;
-  // Pages parse their own sub-state from this hash ("#drills/domain-4/DR12");
-  // the variant lives in the App-level URL, pages add it back when writing.
-  const pageHash = `#${loc.page}`;
-
-  const switchVariant = (variant) => {
-    window.location.hash = `#${variant}/${route?.hash.slice(1) ?? "daily"}`;
-  };
+  const Active = route?.Component ?? DailyPage;
+  // Pages parse their own sub-state from this hash ("#drills/domain-4/DR12").
+  const pageHash = `#${page}`;
 
   return (
     <div className="min-h-screen px-[5%] py-4">
@@ -153,7 +123,7 @@ export default function App() {
           {ROUTES.map((r) => (
             <a
               key={r.hash}
-              href={`#${loc.variant}/${r.hash.slice(1)}`}
+              href={r.hash}
               className={
                 "rounded px-3 py-1.5 text-sm " +
                 (route?.hash === r.hash
@@ -165,14 +135,6 @@ export default function App() {
             </a>
           ))}
         </nav>
-        <button
-          type="button"
-          className={"btn " + (loc.variant === "v2" ? "btn-primary" : "")}
-          onClick={() => switchVariant(loc.variant === "v1" ? "v2" : "v1")}
-          title="Switch design variant, keeping the current page"
-        >
-          {loc.variant}
-        </button>
         <button
           type="button"
           className="btn"
@@ -191,7 +153,7 @@ export default function App() {
         </button>
       </header>
 
-      <Active route={pageHash} variant={loc.variant} />
+      <Active route={pageHash} />
 
       {showHelp && (
         <div
