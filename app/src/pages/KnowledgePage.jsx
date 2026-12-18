@@ -275,7 +275,7 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
             </button>
           )}
         </p>
-        <div className="max-h-[70vh] space-y-3 overflow-y-auto pr-1">
+        <div className="max-h-[calc(100vh-8rem)] space-y-3 overflow-y-auto pr-1">
           {GROUPS.map((g) => {
             const list = byGroup.get(g.name) ?? [];
             if (!list.length) return null;
