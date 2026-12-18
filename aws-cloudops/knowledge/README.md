@@ -28,7 +28,7 @@ Access-control study material remains in the canonical service notes: [IAM bound
 
 ## Directory structure
 
-The layout below follows the upstream taxonomy, but removes its top-level `01-services/` and `02-concepts/` wrappers because this repo already separates those layers directly under `knowledge/`. Only the IAM and IP-addressing upstream collections are currently present; add other topic directories as they become useful.
+The layout below follows the upstream taxonomy, but removes its top-level `01-concepts/` and `02-services/` wrappers because this repo already separates those layers directly under `knowledge/`. Only the IP-addressing, IAM, and Systems Manager upstream collections are currently present; add other topic directories as they become useful.
 
 ```text
 knowledge/
@@ -36,6 +36,8 @@ knowledge/
 ├── upstream-sources.yml
 ├── services/
 │   ├── README.md
+│   ├── 10-management-governance/
+│   │   └── 15-systems-manager/               # imported upstream service notes
 │   └── 13-security-identity-compliance/
 │       └── 01-iam/                         # imported upstream service notes
 ├── concepts/
@@ -106,7 +108,7 @@ This is a progressive guide, not a requirement to create every directory now. Ke
 
 ## Imported upstream notes
 
-Two upstream-authored collections are included here with the author's explicit permission for **personal study use only**: [IP-addressing concept notes](concepts/01-networking/01-ip-addressing/README.md) and [IAM service notes](services/13-security-identity-compliance/01-iam/README.md). All 16 files were SHA-256 verified against upstream revision `14fd84d` at import. During flattening, filenames were preserved; the two collection README files were adapted for local navigation and graph conventions, and one link to a topic not present locally was changed to a forward reference. The other 13 files remain unchanged.
+Three upstream-authored collections are included here with the author's explicit permission for **personal study use only**: [IP-addressing concept notes](concepts/01-networking/01-ip-addressing/README.md), [IAM service notes](services/13-security-identity-compliance/01-iam/README.md), and [Systems Manager service notes](services/10-management-governance/15-systems-manager/README.md). The first two were imported at revision `14fd84d` (2026-10-03) and refreshed at `e908a6f` (2026-10-19); Systems Manager was added at `e908a6f`. All 40 files were SHA-256 verified against the pinned revision, and the collection README files carry local adaptations for navigation and graph conventions. Per-file outcomes, renames, and local changes are recorded in [`upstream-sources.yml`](upstream-sources.yml). Upstream screenshot PNGs referenced by the notes are intentionally not imported.
 
 - Source: [GabrielAlmeidaFlores/AWS-CloudOps-Engineer-Associate-Doc](https://github.com/GabrielAlmeidaFlores/AWS-CloudOps-Engineer-Associate-Doc)
 - The upstream repository declares no license. The author directly authorized this copy for personal study; attribution is required, but commercial use or redistribution is not granted.

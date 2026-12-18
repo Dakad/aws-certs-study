@@ -27,6 +27,6 @@ Use [`../templates/topic.md`](../templates/topic.md) with `kind: service`. Map e
 - [Amazon GuardDuty](guardduty/README.md) — Domain 4
 - [Amazon Inspector](inspector/README.md) — Domain 4
 
-## Imported IAM study notes
+## Imported upstream study notes
 
-The [IAM notes](13-security-identity-compliance/01-iam/README.md) are upstream-authored study material, not yet a graph-native canonical service page. Their source, permission scope, and pinned revision are recorded in [`../upstream-sources.yml`](../upstream-sources.yml). Keep the imported text distinct from any independently authored canonical service page.
+The [IAM notes](13-security-identity-compliance/01-iam/README.md) and [Systems Manager notes](10-management-governance/15-systems-manager/README.md) are upstream-authored study material, not yet graph-native canonical service pages. Their source, permission scope, and pinned revision are recorded in [`../upstream-sources.yml`](../upstream-sources.yml). Keep the imported text distinct from any independently authored canonical service page.
