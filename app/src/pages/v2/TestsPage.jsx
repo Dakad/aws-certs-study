@@ -18,6 +18,12 @@ function fmtMin(sec) {
   return `${Math.max(1, Math.round(sec / 60))} min`;
 }
 
+// Same clock format as the drills page: m:ss.
+function fmtClock(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
 function emptyAttempt() {
   return { answers: {}, typedGrades: {}, startedAt: null, submittedAt: null, timeUsedSec: null, timed: false };
 }
@@ -121,11 +127,14 @@ export default function TestsPageV2({ route = "", variant = "v1" }) {
   };
 
   // Elapsed time: from first interaction (startedAt) until submit or now.
-  const elapsedSec = useMemo(() => {
-    if (!attempt.startedAt) return 0;
-    if (attempt.timeUsedSec !== null) return attempt.timeUsedSec;
-    return Math.max(0, Math.floor((Date.now() - attempt.startedAt) / 1000));
-  }, [attempt]);
+  // Elapsed time: from first interaction (startedAt) until submit or now.
+  // Computed per render — the ticking state below re-renders once a second
+  // while a test is open; a memo keyed on `attempt` alone would freeze it.
+  const elapsedSec = attempt.startedAt
+    ? attempt.timeUsedSec !== null
+      ? attempt.timeUsedSec
+      : Math.max(0, Math.floor((Date.now() - attempt.startedAt) / 1000))
+    : 0;
 
   // Ticking clock while an unsubmitted test is open.
   const [, setTick] = useState(0);
@@ -372,7 +381,8 @@ export default function TestsPageV2({ route = "", variant = "v1" }) {
             )}
             {attempt.timed && !submitted && (
               <span className={"mono " + (elapsedSec > allowedSec ? "text-rose-400" : "text-slate-300")}>
-                {Math.max(0, allowedSec - elapsedSec)}s left of {Math.round(allowedSec / 60)} min
+                {fmtClock(Math.max(0, allowedSec - elapsedSec))} left of{" "}
+                {Math.round(allowedSec / 60)} min
                 {elapsedSec > allowedSec ? " (overtime)" : ""}
               </span>
             )}
