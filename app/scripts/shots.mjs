@@ -1,55 +1,56 @@
-// Screenshot harness for the practice app: captures the v2 pages in each theme
-// against a running dev server (mise run app:dev) into ../screenshots/. Dev
-// tooling only — never imported by the app bundle. Drives the system Chromium
-// via the playwright-core devDependency; override the browser with CHROME_PATH,
-// the themes with THEMES (comma-separated), the server URL with APP_URL.
-// Usage: from app/, with the dev server running: node scripts/shots.mjs
+// Screenshot harness for the practice app: captures pages as PNGs named
+// "<theme>-<page>.png" into ../screenshots/ (override with --out / SHOTS_OUT).
+// Dev tooling only — never imported by the app bundle. Drives the system
+// Chromium via the playwright-core devDependency; override the browser with
+// CHROME_PATH.
+//
+// Targets (optional, repeatable):
+//   app route   "tests", "v2/tests", "#v2/drills" — captured from the dev
+//               server (APP_URL, default http://localhost:5173/) once per
+//               theme in --themes. A route without a variant prefix is
+//               treated as v2 (the app maps bare legacy hashes to v1).
+//   full URL    "https://host/#v2/tests" — captured as given; a theme is
+//               appended (?theme=…) only when the URL carries none.
+// With no targets, the five v2 pages are captured.
+//
+// Usage: mise run app:shots -- [targets…] [--themes a,b] [--out DIR] [--url URL]
+//   or: node scripts/shots.mjs [same args]   (dev server must run for routes)
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const BASE = process.env.APP_URL ?? "http://localhost:5173/";
-const EXE = process.env.CHROME_PATH ?? "/Applications/Chromium.app/Contents/MacOS/Chromium";
-const THEMES = (process.env.THEMES ?? "phosphor,riso")
-  .split(",")
-  .map((t) => t.trim())
-  .filter(Boolean);
-const OUT = fileURLToPath(new URL("../screenshots/", import.meta.url));
-const VIEW = { width: 1440, height: 900 };
+const USAGE = `usage: node scripts/shots.mjs [targets…] [options]
 
-mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ executablePath: EXE, headless: true });
+targets:  app route ("tests", "v2/tests") captured from the dev server once
+          per theme; or a full URL ("https://host/#v2/tests") captured as given
+options:
+  --themes a,b   themes to capture (default: phosphor,riso; env THEMES)
+  --out DIR      output directory (default: app/screenshots; env SHOTS_OUT)
+  --url URL      base URL for route targets (env APP_URL, default
+                  http://localhost:5173/)
+`;
 
-async function shot({ theme, name, hash, fullPage = false, act }) {
-  const ctx = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 2 });
-  const page = await ctx.newPage();
-  const errors = [];
-  page.on("pageerror", (e) => {
-    errors.push(String(e));
-    console.error(`  PAGE ERROR (${theme}-${name}):`, String(e).split("\n")[0]);
-  });
-  await page.goto(`${BASE}?theme=${theme}${hash}`, { waitUntil: "load" });
-  await page.waitForSelector("header h1");
-  await page.waitForTimeout(600); // React render + fonts settle
-  if (act) {
-    try {
-      await act(page);
-    } catch (e) {
-      const btns = await page
-        .locator("button")
-        .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") || el.textContent.slice(0, 30)));
-      console.error(`ACT FAILED ${theme}-${name}: ${String(e).split("\n")[0]}`);
-      console.error("URL:", page.url());
-      console.error("BUTTONS:", JSON.stringify(btns));
-      throw e;
-    }
-  }
-  await page.screenshot({ path: `${OUT}/${theme}-${name}.png`, fullPage });
-  await ctx.close();
-  console.log(`ok  ${theme}-${name}.png${errors.length ? `  PAGE ERRORS: ${errors.join("; ")}` : ""}`);
+const argv = process.argv.slice(2);
+let themes = (process.env.THEMES ?? "phosphor,riso").split(",").map((t) => t.trim()).filter(Boolean);
+let base = process.env.APP_URL ?? "http://localhost:5173/";
+let out = fileURLToPath(new URL("../screenshots/", import.meta.url));
+const targets = [];
+for (let i = 0; i < argv.length; i += 1) {
+  const a = argv[i];
+  if (a === "--themes") themes = (argv[(i += 1)] ?? "").split(",").map((t) => t.trim()).filter(Boolean);
+  else if (a === "--out") out = resolve(argv[(i += 1)] ?? out);
+  else if (a === "--url") base = argv[(i += 1)] ?? base;
+  else if (a === "--help" || a === "-h") {
+    console.log(USAGE);
+    process.exit(0);
+  } else targets.push(a);
 }
+if (!themes.length) themes = ["phosphor"];
+mkdirSync(out, { recursive: true });
 
 // Per-page interaction scripts: each leaves a visible interaction state behind.
+// Keyed by the page segment of a "#v2/<page>" route.
 const acts = {
   // Home: select a future week (W8 = exam week) so the selection state shows.
   home: async (page) => {
@@ -93,12 +94,83 @@ const acts = {
   },
 };
 
-for (const theme of THEMES) {
-  await shot({ theme, name: "home", hash: "#v2/home", fullPage: true, act: acts.home });
-  await shot({ theme, name: "tests", hash: "#v2/tests", act: acts.tests });
-  await shot({ theme, name: "drills", hash: "#v2/drills", act: acts.drills });
-  await shot({ theme, name: "daily", hash: "#v2/daily", act: acts.daily });
-  await shot({ theme, name: "knowledge", hash: "#v2/knowledge", act: acts.knowledge });
+// The five v2 pages, in gallery order.
+const PAGES = [
+  { key: "home", hash: "#v2/home", fullPage: true },
+  { key: "tests", hash: "#v2/tests" },
+  { key: "drills", hash: "#v2/drills" },
+  { key: "daily", hash: "#v2/daily" },
+  { key: "knowledge", hash: "#v2/knowledge" },
+];
+
+const sanitize = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "page";
+
+// "#v2/home", "#v2/drills/domain-4/DR12" → the page segment used as act key.
+const pageKeyOf = (hash) => hash.split("/")[1] ?? "";
+
+// Build the capture list from targets (or the default gallery).
+const jobs = [];
+if (targets.length) {
+  for (const t of targets) {
+    if (/^[a-z][a-z0-9+.-]*:\/\//i.test(t)) {
+      // Full URL: captured as given; themes appended only when the URL has none.
+      const u = new URL(t);
+      for (const th of u.searchParams.has("theme") ? [null] : themes) {
+        if (th) u.searchParams.set("theme", th);
+        jobs.push({
+          name: th ? `${th}-${sanitize(`${u.hostname}${u.pathname}${u.hash}`)}` : sanitize(`${u.hostname}${u.pathname}${u.hash}`),
+          url: u.toString(),
+          act: acts[pageKeyOf(u.hash)],
+        });
+      }
+    } else {
+      // App route: bare routes mean the current design (v2); the app itself
+      // maps bare legacy hashes ("#tests") to v1, so we add the prefix here.
+      let hash = t.startsWith("#") ? t : `#${t}`;
+      if (!/^#(v1|v2)\//.test(hash)) hash = hash.replace(/^#/, "#v2/");
+      const key = pageKeyOf(hash);
+      for (const th of themes) {
+        jobs.push({ name: `${th}-${acts[key] ? key : sanitize(hash)}`, url: `${base}?theme=${th}${hash}`, act: acts[key] });
+      }
+    }
+  }
+} else {
+  for (const th of themes) {
+    for (const p of PAGES) {
+      jobs.push({ name: `${th}-${p.key}`, url: `${base}?theme=${th}${p.hash}`, fullPage: p.fullPage, act: acts[p.key] });
+    }
+  }
+}
+
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/Applications/Chromium.app/Contents/MacOS/Chromium", headless: true });
+
+for (const job of jobs) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => {
+    errors.push(String(e));
+    console.error(`  PAGE ERROR (${job.name}):`, String(e).split("\n")[0]);
+  });
+  await page.goto(job.url, { waitUntil: "load" });
+  await page.waitForSelector("header h1");
+  await page.waitForTimeout(600); // React render + fonts settle
+  if (job.act) {
+    try {
+      await job.act(page);
+    } catch (e) {
+      const btns = await page
+        .locator("button")
+        .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") || el.textContent.slice(0, 30)));
+      console.error(`ACT FAILED ${job.name}: ${String(e).split("\n")[0]}`);
+      console.error("URL:", page.url());
+      console.error("BUTTONS:", JSON.stringify(btns));
+      throw e;
+    }
+  }
+  await page.screenshot({ path: resolve(out, `${job.name}.png`), fullPage: Boolean(job.fullPage) });
+  await ctx.close();
+  console.log(`ok  ${job.name}.png${errors.length ? `  PAGE ERRORS: ${errors.join("; ")}` : ""}`);
 }
 
 await browser.close();

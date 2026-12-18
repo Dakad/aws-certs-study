@@ -27,6 +27,10 @@ run = "cd app && npm run schedule-check"
 description = "Run node --test unit tests for the test/drill parsers (parse.js), the attempt clock (attemptClock.js), and the timeline/schedule helpers"
 run = "cd app && npm test"
 
+[tasks."app:shots"]
+description = "Capture app screenshots into app/screenshots (or --out DIR): pass app routes ('v2/tests', needs mise run app:dev) or full URLs; themes via --themes (default phosphor,riso); options: node app/scripts/shots.mjs --help"
+run = "cd app && node scripts/shots.mjs"
+
 [tasks."graph:generate"]
 description = "Regenerate the derived graph views from services/*/README.md front matter: relationships/service-graph.md (Mermaid atlas) plus focused .dot/.svg pairs for cloudwatch, cloudtrail, securityhub, and kms"
 depends = ["graph:atlas"]
