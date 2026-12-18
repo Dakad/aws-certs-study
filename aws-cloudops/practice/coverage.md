@@ -47,3 +47,28 @@ Services with no question yet are the blanks the domain sets and mocks must fill
 - **D4** (`SOA-C03-domain-4.md`): 18 questions, all Domain 4 (tasks 4.1–4.2): SCPs and policy evaluation, CloudTrail data events, Inspector, Macie, GuardDuty protection plans, Security Hub, Config conformance packs, KMS rotation and grants, Secrets Manager managed rotation, IAM credential report, Network Firewall. Verified 2026-12-17.
 - **D5** (`SOA-C03-domain-5.md`): 18 questions, all Domain 5 (tasks 5.1–5.3): NACL rule evaluation and statelessness, Flow Logs, Reachability Analyzer, VPC endpoints and endpoint policies (PrivateLink), DNS Firewall, Route 53 latency/weighted routing, CloudFront cache vs origin request policies and invalidation, Global Accelerator, Site-to-Site VPN tunnels, WAF web ACL scope and rule actions, ELB access logs, public IPv4 cost. Verified 2026-12-17.
 - Set 3 and the mocks: scheduled by the timeline (restart plan Parts 4–5). Mocks: week 4, after calibration point 1.
+
+## Question → knowledge node
+
+Question IDs are `set:question` (see header); node IDs are the front-matter `id:` of knowledge pages. A "—" cell records a coverage gap: no node page exists yet for that question's focus, and the gap is the point of the cell. The app renders these as review links next to missed questions (dev builds only). Pilot: domain set 1, mapped 2026-12-18 per plan 2026-12-18-quiz-node-links.
+
+| Question | Knowledge nodes |
+|---|---|
+| D1:1 | cloudwatch, sns |
+| D1:2 | cloudwatch, ec2 |
+| D1:3 | cloudwatch |
+| D1:4 | cloudwatch |
+| D1:5 | cloudwatch, elb |
+| D1:6 | cloudwatch, s3 |
+| D1:7 | cloudwatch |
+| D1:8 | cloudwatch |
+| D1:9 | cloudwatch |
+| D1:10 | cloudwatch, ec2 |
+| D1:11 | eventbridge, sns |
+| D1:12 | config, ssm-automation |
+| D1:13 | ec2 |
+| D1:14 | cloudwatch |
+| D1:15 | cloudwatch |
+| D1:16 | cloudwatch, elb |
+| D1:17 | cloudwatch, ec2 |
+| D1:18 | — |
