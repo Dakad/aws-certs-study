@@ -103,8 +103,19 @@ export default function DailyPage() {
     setIdx(0);
     setAnswers({});
     setFinished(false);
-    save(SESSION_KEY, { ids: picked.map((p) => p.id), at: Date.now() });
   };
+
+  // Keep the in-progress draw (drawn set, answers, position) in storage so a
+  // reload does not lose it; finish() clears the session.
+  useEffect(() => {
+    if (!drawn.length || finished) return;
+    save(SESSION_KEY, {
+      ids: drawn.map((p) => p.id),
+      answers,
+      idx,
+      at: Date.now(),
+    });
+  }, [drawn, answers, idx, finished]);
 
   // Offer to resume an in-progress draw from an earlier visit.
   useEffect(() => {
@@ -113,7 +124,12 @@ export default function DailyPage() {
     const restored = session.ids
       .map((id) => pool.find((p) => p.id === id))
       .filter(Boolean);
-    if (restored.length) setDrawn(restored);
+    if (!restored.length) return;
+    setDrawn(restored);
+    setAnswers(session.answers && typeof session.answers === "object" ? session.answers : {});
+    setIdx(
+      Number.isInteger(session.idx) ? Math.min(Math.max(0, session.idx), restored.length - 1) : 0
+    );
   }, [pool]);
 
   const current = drawn[idx] ?? null;
