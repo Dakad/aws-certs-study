@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import MermaidChart from "../components/Mermaid.jsx";
@@ -72,6 +72,10 @@ const DOMAIN_LABEL = {
   5: "5 Networking",
 };
 
+// Stable folder ordering used by both the sidebar and the prev/next footer:
+// a folder's README leads, then the docs in id order.
+const isReadmeId = (e) => e.id.endsWith("/README");
+
 // Sidebar/overview entry list: entries are grouped by their containing folder
 // so a concept's sibling docs (01-concepts, 02-aws-addressing, …) sit under a
 // collapsible folder header instead of one flat run. Folders with a single
@@ -94,14 +98,14 @@ function EntryList({ list, activeId, onSelect, groupRoot }) {
   // README first within each folder: the folder's overview/lab page leads the
   // group and satellites (EVIDENCE.md) follow. Stable sort keeps the rest of
   // the id order.
-  const isReadme = (e) => e.id.endsWith("/README");
   for (const docs of dirs.values()) {
-    docs.sort((a, b) => (isReadme(b) ? 1 : 0) - (isReadme(a) ? 1 : 0));
+    docs.sort((a, b) => (isReadmeId(b) ? 1 : 0) - (isReadmeId(a) ? 1 : 0));
   }
   const entryButton = (e, label) => (
     <button
       key={e.id}
       type="button"
+      data-active={activeId === e.id ? "true" : undefined}
       className={
         "block w-full truncate rounded px-2 py-1 text-left text-sm hover:bg-slate-800/70 " +
         (activeId === e.id ? "bg-slate-800 font-medium text-sky-400" : "")
@@ -208,6 +212,21 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
       (e) => e.id !== current.id && e.id.split("/").slice(0, -1).join("/") === dir
     );
   }, [entries, current]);
+
+  // Keep the active sidebar row visible when the selection changes (shared
+  // hash links, prev/next jumps): scroll the sidebar's own scroll box only,
+  // never the page.
+  const navRef = useRef(null);
+  useEffect(() => {
+    const box = navRef.current;
+    const el = box?.querySelector('[data-active="true"]');
+    if (!box || !el) return;
+    const top = el.offsetTop;
+    const bottom = top + el.offsetHeight;
+    if (top < box.scrollTop) box.scrollTop = Math.max(0, top - 8);
+    else if (bottom > box.scrollTop + box.clientHeight)
+      box.scrollTop = bottom - box.clientHeight + 8;
+  }, [current?.id]);
   const byGroup = useMemo(() => {
     const grouped = new Map(GROUPS.map((g) => [g.name, []]));
     for (const e of matches) {
@@ -307,7 +326,7 @@ export default function KnowledgePage({ route = "", variant = "v1" }) {
             </button>
           )}
         </p>
-        <div className="max-h-[calc(100vh-8rem)] space-y-3 overflow-y-auto pr-1">
+        <div ref={navRef} className="relative max-h-[calc(100vh-8rem)] space-y-3 overflow-y-auto pr-1">
           {GROUPS.map((g) => {
             const list = byGroup.get(g.name) ?? [];
             if (!list.length) return null;
