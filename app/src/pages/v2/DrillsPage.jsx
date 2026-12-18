@@ -300,7 +300,29 @@ export default function DrillsPageV2({ route = "" }) {
   // live (running) or held (paused with elapsed > 0). Persisted, so a reload
   // resumes it: a running clock keeps its stored startedAt (wall-clock, same
   // semantics as the test timer), a paused one keeps its elapsed seconds.
-  const [timers, setTimers] = useState(() => load(TIMERS_KEY, {}));
+  // Invariant: only one clock runs at a time — starting a drill holds any
+  // other running clock, so two drills are never "Active" together.
+  const [timers, setTimers] = useState(() => {
+    const stored = load(TIMERS_KEY, {});
+    // Enforce the invariant on load too, in case an older session stored
+    // several running clocks: keep the most recently started one.
+    const runningIds = Object.keys(stored).filter((id) => stored[id]?.running);
+    if (runningIds.length > 1) {
+      const keep = runningIds.reduce((a, b) =>
+        (stored[a].startedAt ?? 0) >= (stored[b].startedAt ?? 0) ? a : b
+      );
+      for (const id of runningIds) {
+        if (id !== keep) {
+          stored[id] = {
+            elapsed: (Date.now() - stored[id].startedAt) / 1000,
+            running: false,
+            startedAt: null,
+          };
+        }
+      }
+    }
+    return stored;
+  });
   useEffect(() => {
     save(TIMERS_KEY, timers);
   }, [timers]);
@@ -320,10 +342,21 @@ export default function DrillsPageV2({ route = "" }) {
     setTimers((prev) => {
       const cur = prev[id];
       if (cur?.running) return prev;
-      return {
-        ...prev,
-        [id]: { elapsed: 0, running: true, startedAt: Date.now() - (cur?.elapsed ?? 0) * 1000 },
-      };
+      // Only one clock runs at a time: starting this drill holds any other
+      // running clock (its elapsed freezes, its label flips to Paused).
+      const next = { ...prev };
+      for (const otherId of Object.keys(next)) {
+        const t = next[otherId];
+        if (otherId !== id && t?.running) {
+          next[otherId] = {
+            elapsed: (Date.now() - t.startedAt) / 1000,
+            running: false,
+            startedAt: null,
+          };
+        }
+      }
+      next[id] = { elapsed: 0, running: true, startedAt: Date.now() - (cur?.elapsed ?? 0) * 1000 };
+      return next;
     });
   const pauseTimer = (id) =>
     setTimers((prev) => {
