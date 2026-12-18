@@ -30,7 +30,7 @@ This is a personal study workspace for the AWS Certified CloudOps Engineer – A
 - `coverage.md` maps every exam-guide task statement and in-scope service to question IDs; update it with every new set.
 - The app in `app/` is a study tool (Vite + React + Tailwind): practice tests, Daily 10, and drills, with progress in browser storage. It is an exception to the "no app required" rule that applied to the knowledge graph. `mocks/` content is dev-only and excluded from the Pages build.
 - **TODO (deprecation):** the v1 design pages `app/src/pages/{Daily,Tests,Drills}Page.jsx` are deprecated — the v2 redesign in `app/src/pages/v2/` supersedes them. Do not extend v1 or mirror fixes into it; new app work goes in v2. Remove the v1 pages, their routing and the v1 variant handling in `app/src/App.jsx` in a future run.
-- Before committing any change to `aws-cloudops/practice/` or `app/`, run the three gates and make them pass: `mise run app:parse`, `mise run app:lint`, `mise run app:build`. The parse check (`app/scripts/parse-check.mjs`) enforces the test and drill formats above.
+- Before committing any change to `aws-cloudops/practice/` or `app/`, run the gates and make them pass: `mise run app:parse`, `mise run app:lint`, `mise run app:test`, `mise run app:build`. The parse check (`app/scripts/parse-check.mjs`) enforces the test and drill formats above; `app:test` unit-tests `app/src/lib/parse.js` and `app/src/lib/attemptClock.js`.
 
 ## Learning and progress
 

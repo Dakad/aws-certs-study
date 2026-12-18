@@ -19,6 +19,10 @@ run = "cd app && npm run lint"
 description = "Parse-check the practice test and drill files"
 run = "cd app && npm run parse-check"
 
+[tasks."app:test"]
+description = "Unit-test the app parsers and clock helpers"
+run = "cd app && npm test"
+
 [tasks."graph:generate"]
 description = "Generate the relationship atlas and all focused SVG views"
 depends = ["graph:atlas"]
