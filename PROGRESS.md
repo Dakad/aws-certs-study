@@ -7,9 +7,9 @@
 
 The September–October 2026 plan was abandoned on 2026-10-05 when the employer sandbox ended; the AppTweak playground profile is no longer valid and has been removed from this file. The exam is booked for **Fri 2027-02-12** at a Pearson VUE test centre (restart plan D20, with a 50% SAA discount voucher). The current plan is [.agents/plans/2026-12-17-restart.md](.agents/plans/2026-12-17-restart.md); the schedule lives in [ROADMAP.md](ROADMAP.md). Method: question-first, weekday Daily 10 recall, weekend new material plus drills and timed sets. Labs run only in the personal lab account with the cost guardrails in restart plan Part 6.1.
 
-**Week-0 baseline (in progress):** practice set 1 timed row logged 2026-12-19 (21/30, 70%, at 15 min against a 60-min allowance); the AWS official SOA-C03 practice question set (untimed, closed book) is still to be taken and logged. A domain at ≥ 85% on the baseline gets half a weekend instead of a whole one.
+**Week-0 baseline (complete):** practice set 1 timed row logged 2026-12-19 (21/30, 70%, at 15 min against a 60-min allowance); the AWS Skill Builder official SOA-C03 practice question set logged 2026-12-19 (10/20, 50%, 26 min 23 s total). No domain reached ≥ 85% on the baseline (highest: Domain 3 at 75%), so all whole weekends stand as planned.
 
-**Overall (evidenced):** the October 2026 evidence below is history — a 23/25 mixed-domain diagnostic, the Domain 4 exit gate met, and Domains 1, 2, 3 and 5 at "Learning". Two months have passed; statuses stay as evidenced until the new baseline is recorded. No timed practice-exam baseline exists for the current plan yet.
+**Overall (evidenced):** the October 2026 evidence below is history — a 23/25 mixed-domain diagnostic, the Domain 4 exit gate met, and Domains 1, 2, 3 and 5 at "Learning". Two months have passed; statuses stay as evidenced until more evidence accumulates. A first timed baseline now exists: practice set 1, 21/30 (70%), 2026-12-19.
 
 This file is the current source of truth for learner progress. Record only phase-gate evidence, material lab/resource state, and substantial independent transfer. Do not add question-by-question transcripts or routine guided exchanges.
 
@@ -23,7 +23,8 @@ Per-set results only (date, source, timed or untimed, score, score by domain). T
 |---|---|---|---|---|---|
 | 2026-12-17 | Daily 10 (D1) | untimed | 7/10 (70%) | D1 7/10 |
 | 2026-12-18 | Daily 10 (all domains) | untimed | 8/10 (80%) | D1 1/1 · D2 2/3 · D3 2/3 · D4 2/2 · D5 1/1 | First recall row of the restart plan; misses decoded 2026-12-18 (domain-3:6 plus one unresolved D2) — see LEARNING_NOTES |
-| 2026-12-19 | SOA-C03 practice set 1 | timed 15 min | 21/30 (70%) | D1 3/5 · D2 5/6 · D3 5/7 · D4 4/5 · D5 3/5 | Week-0 baseline, part 2 of 2 (official AWS set still pending). The app first showed 42/30 (140%) — a doubled-MC scoring bug, fixed same day; misses are in the app miss log |
+| 2026-12-19 | SOA-C03 practice set 1 | timed 15 min | 21/30 (70%) | D1 3/5 · D2 5/6 · D3 5/7 · D4 4/5 · D5 3/5 | Week-0 baseline, part 1 of 2. The app first showed 42/30 (140%) — a doubled-MC scoring bug, fixed same day; misses are in the app miss log |
+| 2026-12-19 | AWS Skill Builder official SOA-C03 practice set (attempt 1) | untimed, closed book | 10/20 (50%) | D1 2/4 · D2 1/4 · D3 3/4 · D4 2/4 · D5 2/4 | Week-0 baseline, part 2 of 2; completes the baseline. Weakest domain: D2 (25%; Tasks 2.2 and 2.3 at 0%). 26 min 23 s total, 1 min 19 s/question |
 
 ## Domain status
 
@@ -60,4 +61,4 @@ Status meanings: **Not started** = not yet studied; **Learning** = explanation o
 
 ## Readiness
 
-No timed practice-exam baseline exists. Establish readiness using repeated timed mixed-domain performance, explanations for missed questions, and closure of high-risk gaps.
+A first timed baseline exists (practice set 1, 70%, 2026-12-19). Establish readiness using repeated timed mixed-domain performance, explanations for missed questions, and closure of high-risk gaps.
