@@ -512,7 +512,9 @@ export default function TestsPageV2({ route = "" }) {
 
           {view === "focus" && focusQ ? (
             <div className="md:flex md:items-start md:gap-4">
-              <aside className="mb-4 shrink-0 space-y-3 md:sticky md:top-4 md:mb-0 md:w-56">
+              {/* Navigator rail, hidden below lg: phone/foldable widths navigate
+                  with the Previous/Next buttons at the foot of the question. */}
+              <aside className="max-lg:hidden mb-4 shrink-0 space-y-3 md:sticky md:top-4 md:mb-0 md:w-56">
                 <div className="card space-y-2">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                     Navigator

@@ -308,8 +308,10 @@ export default function DailyPageV2() {
 
       {inProgress && current && (
         <div className="md:flex md:items-start md:gap-4">
-          {/* Context rail: what this question is and how it relates to your history. */}
-          <aside className="mb-4 shrink-0 space-y-3 md:sticky md:top-4 md:mb-0 md:w-56">
+          {/* Context rail: what this question is and how it relates to your history.
+              Hidden below lg: at phone/foldable widths the question card header
+              already carries the same meta, so the rail only costs space. */}
+          <aside className="max-lg:hidden mb-4 shrink-0 space-y-3 md:sticky md:top-4 md:mb-0 md:w-56">
             <div className="card space-y-2 text-sm">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                 Question {idx + 1} of {drawn.length}
