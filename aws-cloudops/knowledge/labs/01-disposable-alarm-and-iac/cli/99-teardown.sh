@@ -29,9 +29,12 @@ fi
 
 echo
 echo "== 2. Terminating instances =="
+# One --filters option with two items: the CLI does not merge repeated
+# --filters options (the last one silently wins), which would drop the tag
+# filter and terminate every active instance in the account.
 INSTANCES="$(aws ec2 describe-instances \
   --filters "Name=tag:${TAG_KEY},Values=${TAG_VALUE}" \
-  --filters "Name=instance-state-name,Values=pending,running,stopping,stopped" \
+    "Name=instance-state-name,Values=pending,running,stopping,stopped" \
   --query 'Reservations[].Instances[].InstanceId' --output text)"
 if [[ "$INSTANCES" == "None" || -z "$INSTANCES" ]]; then
   echo "  none found"
@@ -46,11 +49,14 @@ fi
 
 echo
 echo "== 3. Deleting SNS topics =="
+# Match on the prefix anywhere in the ARN: the created topic is named
+# ${NAME}-alarms (soa-c03-lab01-disposable-alarms), so an ends_with
+# '${PREFIX}-alarms' filter would never match and the topic would leak.
 while read -r arn; do
   [[ -z "$arn" ]] && continue
   echo "  deleting $arn"
   aws sns delete-topic --topic-arn "$arn" >/dev/null
-done < <(aws sns list-topics --query 'Topics[?ends_with(TopicArn, `'"${PREFIX}"'-alarms`)].TopicArn' --output text)
+done < <(aws sns list-topics --query 'Topics[?contains(TopicArn, `'"${PREFIX}"'`)].TopicArn' --output text)
 
 echo
 echo "== 4. Deleting IAM instance profile and role =="
@@ -96,14 +102,18 @@ check() {
   fi
 }
 
+# Active states only: terminated instances stay visible in describe-instances
+# for about an hour; counting them would report a false STILL PRESENT.
 check "instances" "$(aws ec2 describe-instances \
-  --filters "Name=tag:${TAG_KEY},Values=${TAG_VALUE}" \
+  --filters "Name=tag:${TAG_KEY},Values=${TAG_VALUE}" "Name=instance-state-name,Values=pending,running,stopping,stopped" \
   --query 'Reservations[].Instances[].InstanceId' --output text)"
 check "volumes" "$(aws ec2 describe-volumes \
   --filters "Name=tag:${TAG_KEY},Values=${TAG_VALUE}" \
   --query 'Volumes[].VolumeId' --output text)"
 check "alarms" "$(aws cloudwatch describe-alarms --alarm-name-prefix "$PREFIX" \
   --query 'MetricAlarms[].AlarmName' --output text)"
+check "sns topics" "$(aws sns list-topics \
+  --query 'Topics[?contains(TopicArn, `'"${PREFIX}"'`)].TopicArn' --output text)"
 check "iam roles" "$(aws iam list-roles \
   --query "Roles[?starts_with(RoleName, '${PREFIX}')].RoleName" --output text)"
 check "instance profiles" "$(aws iam list-instance-profiles \

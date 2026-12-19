@@ -44,8 +44,9 @@ resource "aws_instance" "this" {
   }
 
   root_block_device {
-    volume_type           = "gp3"
-    volume_size           = 1
+    volume_type = "gp3"
+    # The AMI's root snapshot is 8 GiB; EC2 refuses a smaller root volume.
+    volume_size           = 8
     encrypted             = true
     delete_on_termination = true
   }

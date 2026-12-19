@@ -33,7 +33,7 @@ By the end you can:
 | Scope | The personal lab account (profile `personal-cloudops-lab`, region `eu-north-1`). Never an employer or shared account. |
 | Identity | Confirm with `aws sts get-caller-identity` before the first mutation and re-confirm if the session fails mid-lab. |
 | Instance | `t4g.micro`, Linux. On-demand in us-east-1 is roughly $0.0116/hour, so under $0.30/day. |
-| Storage | `gp3`, 1 GiB, deleted with the instance. |
+| Storage | `gp3`, 8 GiB — the floor is the AMI's root snapshot size; EC2 refuses a smaller root volume. Deleted with the instance. |
 | CloudWatch alarm | No charge. Detailed monitoring is **not** enabled — it is a separate per-metric charge. |
 | SNS topic | No charge. Notification delivery to email is free. |
 | Expected total | Under $0.50 per day. Delete the instance when finished; do not leave it running overnight. |
