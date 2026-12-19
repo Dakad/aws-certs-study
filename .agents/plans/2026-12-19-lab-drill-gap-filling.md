@@ -9,6 +9,7 @@
 - **No more drills or questions generated on request alone.** Add them only against observed evidence: the week-0 baseline (AWS official set + timed set 1, per `PROGRESS.md`) and Daily 10 / submitted-test misses in the app's miss log and `LEARNING_NOTES.md`.
 - The pending G1–G5 `cli/` script extensions in [2026-12-17-lab-gap-extensions.md](2026-12-17-lab-gap-extensions.md) stay scheduled as written; DR16–DR19 have no `cli/` scripts yet and follow the same rule when their weeks arrive (extend an existing lab's `cli/`, never a new lab directory just to fill a gap).
 - Time budget unchanged: ~6–7 h/week. These additions do not move the ROADMAP timeline table; the learner slots DR16–DR19 into weekends as they see fit (the restart plan protects Domain 2 drills during PTO — DR17/DR18 belong there).
+- **2026-12-19: the learner explicitly confirmed option A** — keep the rule: no new lab directory just to fill a gap; extend an existing lab's `cli/` where the theme fits. Service-coverage gaps (Lambda/serverless, ECS/EKS, DynamoDB/ElastiCache/Aurora depth, cost tooling, hybrid networking) are tracked as question backlog in `coverage.md` and below — not via lab directories.
 
 ## What was added (2026-12-19)
 
@@ -38,6 +39,7 @@ D5 Route 53/WAF needed no new questions — the D5 set already covers Route 53 l
 ## Remaining blanks (future work, per the wait-for-baseline policy)
 
 - Questions: Managed Prometheus (task 1.1), Transfer Acceleration, EFS/FSx selection (task 1.3), SQS DLQ mechanics, Step Functions, Cost Explorer/Compute Optimizer, ECR/EKS, DAX/RDS Proxy, Global Accelerator, Site-to-Site VPN, Transit Gateway, Shield, Storage Gateway.
+- **Named future-work item (logged 2026-12-19): Lambda event-source-mapping question + possible serverless-ops drill.** Tracked against evidence: promoted only if the week-0 baseline or Daily 10 misses show Lambda/serverless weakness (Lambda is exam task 3.2 in-scope). If promoted: question joins a domain set with a verified `Source:` line; a drill, if evidence still calls for hands-on, extends an existing lab's `cli/` per option A — never a new lab directory. Gap already visible in `coverage.md` (Compute row: "Lambda event-source mapping: none yet").
 - Knowledge-node pages for the "—" areas (VPC networking, Route 53, CloudFront, WAF, and the others listed in `coverage.md`) — knowledge-graph skill work.
 - EFS docs pages are client-rendered and could not be fetched 2026-12-19; the EFS/FSx selection question needs verified facts first (aws-source-research skill).
 
