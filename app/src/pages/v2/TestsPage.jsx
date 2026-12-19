@@ -521,12 +521,13 @@ export default function TestsPageV2({ route = "" }) {
                     {test.questions.map((q) => {
                       const answered =
                         attempt.answers[q.n] !== undefined && attempt.answers[q.n] !== "";
-                      // After submit the tiles show correctness (rose wrong /
-                      // emerald right); before submit they only mark answered.
+                      // After submit the tiles show correctness with the same
+                      // fills as the revealed option rows (rose wrong /
+                      // emerald right); before submit they mark answered only.
                       const tile = submitted
                         ? scoring?.misses.has(q.n)
-                          ? "border-rose-800 bg-rose-900/20"
-                          : "border-emerald-700 bg-emerald-900/20"
+                          ? "border-rose-700 bg-rose-900/40"
+                          : "border-emerald-700 bg-emerald-900/40"
                         : answered
                           ? "border-sky-600 bg-sky-700/20"
                           : "";
