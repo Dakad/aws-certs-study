@@ -54,6 +54,9 @@ function collectUrls() {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const full = join(dir, entry.name);
       if (entry.isDirectory()) {
+        // Skip hidden dirs (e.g. .terraform/.terragrunt-cache provider caches:
+        // gitignored tool output, not study content; CI never sees them).
+        if (entry.name.startsWith(".")) continue;
         walk(full);
       } else if (entry.isFile() && entry.name.endsWith(".md")) {
         const lines = readFileSync(full, "utf8").split("\n");
