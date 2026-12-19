@@ -1,4 +1,4 @@
-name: Deploy practice app to GitHub Pages
+name: deploy-to-gh-pages
 
 # Builds the practice app in app/ and deploys it to GitHub Pages so the Daily 10
 # works on a phone (restart plan D17, Part 8 phase 7). Mocks are excluded from
@@ -17,6 +17,10 @@ on:
       - "app/**"
       - "aws-cloudops/practice/**"
       - ".github/workflows/pages.yml"
+  # Daily redeploy at 03:00 UTC. Scheduled runs always use the default branch
+  # and ignore the paths filter; GitHub may start them a few minutes late.
+  schedule:
+    - cron: "0 3 * * *"
   workflow_dispatch:
 
 permissions:
