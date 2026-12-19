@@ -1,8 +1,8 @@
 # SOA-C03 domain set 2: reliability and business continuity
 
-**What this is:** 18 original practice questions on SOA-C03 Domain 2 (Reliability and Business Continuity, 22% of the exam), written for this study plan. They target the largest hands-on gap from restart plan Part 3.2: AWS Backup, ElastiCache failover, DynamoDB global tables, Aurora Serverless, ELB target group attributes, Route 53 health checks, and Auto Scaling (grace period, instance refresh, scheduled scaling, lifecycle hooks, termination policy).
-**Method:** weekday Daily 10 recall draws from this file; order is easy to hard. Multiple-response questions are written as numbered statements with combinations as the options, so each still has a single letter. Topics deliberately avoid the exact facts already used in sets 1–2 (health check type, target tracking, PITR restore, RTC, Vault Lock, FSR lazy loading).
-**Answer key:** at the end. Every answer was verified against current AWS documentation on 2026-12-17; each entry's `Source:` line is a live docs.aws.amazon.com URL. Log every miss with its domain and the misconception behind it.
+**What this is:** 20 original practice questions on SOA-C03 Domain 2 (Reliability and Business Continuity, 22% of the exam), written for this study plan. They target the largest hands-on gap from restart plan Part 3.2: AWS Backup, ElastiCache failover, DynamoDB global tables, Aurora Serverless, ELB target group attributes, Route 53 health checks, Auto Scaling (grace period, instance refresh, scheduled scaling, lifecycle hooks, termination policy), and S3 replication (SRR vs CRR, versioning prerequisites — Q19–Q20 added 2026-12-19).
+**Method:** weekday Daily 10 recall draws from this file; Q1–Q18 are ordered easy to hard, Q19–Q20 follow. Multiple-response questions are written as numbered statements with combinations as the options, so each still has a single letter. Topics deliberately avoid the exact facts already used in sets 1–2 (health check type, target tracking, PITR restore, RTC, Vault Lock, FSR lazy loading).
+**Answer key:** at the end. Every answer was verified against current AWS documentation on 2026-12-17 (Q19–Q20 verified 2026-12-19); each entry's `Source:` line is a live docs.aws.amazon.com URL. Log every miss with its domain and the misconception behind it.
 
 ---
 
@@ -222,6 +222,34 @@ Which statements about Auto Scaling are correct?
 - C. 1 and 3 only
 - D. 1, 2, and 3
 
+### 19.
+
+`medium`
+
+A company keeps access logs in several S3 buckets, one per team account, all in the same Region. It wants every newly written log object to land in one aggregation bucket automatically, with no cross-Region requirement and the lowest transfer cost. Which meets this requirement?
+
+- A. Same-Region Replication rules from each source bucket to the aggregation bucket
+- B. Cross-Region Replication to an aggregation bucket in another Region
+- C. An S3 Batch Replication job run once to copy the existing objects
+- D. S3 Event Notifications delivering each PUT event to an Amazon SNS topic
+
+### 20.
+
+`high`
+
+Consider these statements about S3 replication requirements:
+
+1. Both the source and destination buckets must have versioning enabled.
+2. If versioning is disabled on the destination bucket, replication fails and the source object's replication status becomes FAILED.
+3. While a replication configuration exists on the source bucket, you can disable versioning on that bucket.
+
+Which statements are correct?
+
+- A. 1 only
+- B. 1 and 2 only
+- C. 2 and 3 only
+- D. 1, 2, and 3
+
 ---
 
 ## Answer key
@@ -293,3 +321,9 @@ Statement 2 is false: the console cannot set a custom termination policy at crea
 Statement 3 is correct: instance refresh supports cancel and rollback.
 Domain 2.
 Source: https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html, https://docs.aws.amazon.com/autoscaling/ec2/userguide/custom-termination-policy.html, and https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-instance-refresh.html.
+
+**19. A.** Same-Region Replication is the documented fit for aggregating log objects from multiple buckets or accounts into one in-Region bucket, and SRR carries no data-transfer charge; CRR would add inter-Region data-transfer charges the requirement does not ask for (B). Batch Replication is the on-demand tool for pre-existing objects, not live aggregation (C); Event Notifications to SNS deliver event metadata, not object copies (D). Domain 2.
+Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html.
+
+**20. B.** Statement 1 is correct: both source and destination buckets must have versioning enabled for replication. Statement 2 is correct: disabling versioning on the destination makes replication fail, and the source object's replication status becomes FAILED. Statement 3 is wrong: while a replication configuration exists on the source bucket, S3 returns an error if you try to disable versioning there — you must remove the replication configuration first. Domain 2.
+Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html.

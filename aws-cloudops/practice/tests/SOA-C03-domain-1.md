@@ -1,10 +1,10 @@
 # SOA-C03 domain set 1: monitoring, logging, analysis, remediation, performance
 
-**What this is:** 18 original practice questions on exam Domain 1 (Monitoring, Logging, Analysis, Remediation, and Performance Optimization — 22% of scored content). Written for this study plan; not taken from AWS, and nobody at AWS has reviewed them.
-**Domain split:** all 18 questions are Domain 1. Tasks covered: 1.1 (metrics, alarms, filters), 1.2 (remediation), 1.3 (performance optimization).
-**Difficulty split:** 5 low, 5 medium, 5 higher, 3 high, ordered from easy to hard.
+**What this is:** 21 original practice questions on exam Domain 1 (Monitoring, Logging, Analysis, Remediation, and Performance Optimization — 22% of scored content). Written for this study plan; not taken from AWS, and nobody at AWS has reviewed them.
+**Domain split:** all 21 questions are Domain 1. Tasks covered: 1.1 (metrics, alarms, filters), 1.2 (remediation), 1.3 (performance optimization).
+**Difficulty split:** 5 low, 7 medium, 6 higher, 3 high. Q1–Q18 are ordered easy to hard; Q19–Q21 (added 2026-12-19 for the task 1.3 performance-optimization gap: S3 multipart limits, placement strategies, gp3 elastic performance) follow.
 **Rules:** closed book, 36 minutes (2 minutes a question, the real exam's pace). One correct answer per question; multiple-response questions are written as numbered statements with combinations as the options, so each still has a single letter.
-**Answer key:** at the end. Every answer was verified against current AWS documentation on 2026-12-17; each entry's `Source:` line is a live docs.aws.amazon.com URL. Log every miss with its domain and the misconception behind it.
+**Answer key:** at the end. Every answer was verified against current AWS documentation on 2026-12-17 (Q19–Q21 verified 2026-12-19); each entry's `Source:` line is a live docs.aws.amazon.com URL. Log every miss with its domain and the misconception behind it.
 
 ---
 
@@ -208,11 +208,44 @@ A DynamoDB table's provisioned read capacity is being exhausted by a new feature
 - C. 2 and 3 only
 - D. 1, 2 and 3
 
+### 19.
+
+`medium`
+
+An application uploads large objects to an S3 bucket. Consider these statements about multipart upload: (1) every part except the last must be between 5 MiB and 5 GiB, and the last part has no minimum size. (2) A single multipart upload can contain at most 1,000 parts. (3) The parts of an in-progress multipart upload are billed until you complete or abort the upload. Which statements are correct?
+
+- A. 1 only
+- B. 1 and 3 only
+- C. 2 and 3 only
+- D. 1, 2 and 3
+
+### 20.
+
+`medium`
+
+A team runs a self-managed Kafka cluster on EC2. They want a single rack failure to affect only a subset of brokers, and they want their topology-aware software to see which instances share underlying hardware. Which placement strategy meets this requirement?
+
+- A. A cluster placement group
+- B. A partition placement group
+- C. A spread placement group
+- D. No placement group; EC2's default placement already spreads instances across hardware
+
+### 21.
+
+`higher`
+
+A gp3 volume backing a database is consistently saturating its baseline performance, and the team wants more IOPS and throughput now, without downtime and without migrating the data. What is the correct change?
+
+- A. Modify the volume with an Elastic Volumes operation to provision additional IOPS and throughput; the modification applies online
+- B. Replace the volume with a gp2 volume and rely on its I/O credit bursting
+- C. Snapshot the volume and restore it at a larger size, because gp3 performance scales with volume size
+- D. Enable EBS Multi-Attach on the volume to aggregate performance across attachments
+
 ---
 
 ## Answer key
 
-These answers were verified against the current AWS documentation on 2026-12-17; each entry's `Source:` line is a live docs.aws.amazon.com URL. Corrections found during verification are noted in the affected entries. Log every miss with its domain and the misconception behind it.
+These answers were verified against the current AWS documentation on 2026-12-17 (Q19–Q21 verified 2026-12-19); each entry's `Source:` line is a live docs.aws.amazon.com URL. Corrections found during verification are noted in the affected entries. Log every miss with its domain and the misconception behind it.
 
 **1. A.** A CloudWatch metric alarm with 2-of-2 evaluation and an SNS action is the no-code answer. CloudTrail records API calls, not CPU metrics (B); Config rules evaluate configuration, not utilisation (C); a metric filter needs log lines to exist first (D). Domain 1.
 Source: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html.
@@ -267,3 +300,12 @@ Source: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatc
 
 **18. C.** All three are correct: ConsumedReadCapacityUnits is a CloudWatch metric for DynamoDB; M-of-N evaluation suppresses single-spike pages; anomaly detection models the expected pattern and bands flag deviation. Domain 1.
 Source: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html.
+
+**19. B.** Statement 1 is correct: every part except the last must be 5 MiB–5 GiB, and the last part has no minimum size. Statement 2 is wrong: a multipart upload supports part numbers 1 through 10,000, so up to 10,000 parts — 1,000 is the maximum number of parts a single list-parts call returns, not the upload limit. Statement 3 is correct: parts of an in-progress multipart upload are billed until the upload is completed or aborted, which is why a lifecycle rule with the AbortIncompleteMultipartUpload action is the recommended cleanup. Domain 1.
+Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html and https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html.
+
+**20. B.** A partition placement group gives each partition its own set of racks (each rack has its own network and power), contains the impact of a hardware failure within one partition, and exposes partition membership so topology-aware applications such as Kafka can make replication decisions. A cluster placement group packs instances into a single AZ for low latency but does not isolate racks; a spread placement group caps a group at seven running instances per AZ, which does not fit a larger broker fleet; EC2's default placement spreads instances but provides no partition visibility. Domain 1.
+Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html.
+
+**21. A.** Elastic Volumes modifies a gp3 volume's IOPS and throughput online, without interrupting the instance: gp3's baseline 3,000 IOPS and 125 MiB/s are included with the storage price, and provisioned performance is billed separately (up to 80,000 IOPS at a 500-IOPS-per-GiB ratio; up to 2,000 MiB/s at 0.25 MiB/s per provisioned IOPS). B is wrong because gp2 performance scales with volume size and bursts on I/O credits — less predictable than gp3's sustained provisioned performance; C is wrong because gp3 performance does not scale with size (that is gp2 behavior); D is wrong because Multi-Attach is an io1/io2 feature and is a clustering capability, not a gp3 performance lever. Domain 1.
+Source: https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html.
