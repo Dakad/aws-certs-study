@@ -302,6 +302,7 @@ export default function TestsPageV2({ route = "" }) {
       let fullyRight = false;
       if (q.typed) {
         points = attempt.typedGrades[q.n] ?? 0;
+        typedPoints += points;
         fullyRight = points === 1;
       } else {
         const chosen = attempt.answers[q.n];
@@ -310,7 +311,6 @@ export default function TestsPageV2({ route = "" }) {
         fullyRight = Boolean(right);
         if (right) mcCorrect += 1;
       }
-      typedPoints += points;
       if (fullyRight) lv.correct += 1;
       byLevel.set(level, lv);
       const dom = key?.domain;
@@ -521,17 +521,22 @@ export default function TestsPageV2({ route = "" }) {
                     {test.questions.map((q) => {
                       const answered =
                         attempt.answers[q.n] !== undefined && attempt.answers[q.n] !== "";
+                      // After submit the tiles show correctness (rose wrong /
+                      // emerald right); before submit they only mark answered.
+                      const tile = submitted
+                        ? scoring?.misses.has(q.n)
+                          ? "border-rose-800 bg-rose-900/20"
+                          : "border-emerald-700 bg-emerald-900/20"
+                        : answered
+                          ? "border-sky-600 bg-sky-700/20"
+                          : "";
                       return (
                         <button
                           key={q.n}
                           type="button"
                           className={
                             "btn px-2 py-0.5 text-xs " +
-                            (focusQ.n === q.n
-                              ? "btn-primary"
-                              : answered
-                                ? "border-sky-600 bg-sky-700/20"
-                                : "")
+                            (focusQ.n === q.n ? "btn-primary" : tile)
                           }
                           onClick={() => focusQuestion(q.n)}
                         >
