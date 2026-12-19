@@ -576,9 +576,44 @@ export default function DrillsPageV2({ route = "" }) {
               addLogEntry={addLogEntry}
             />
           ) : (
-            <p className="card text-sm text-slate-400">
-              Pick a drill from the list to open it.
-            </p>
+            <div className="card space-y-3 text-sm">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  What these drills are for
+                </p>
+                <p className="mt-1 leading-relaxed text-slate-300">
+                  Each drill is a timed, hands-on AWS exercise mapped to an exam-guide
+                  task (shown in its header). Drills build the operational recall the
+                  exam tests: create the resources, observe the real signals, tear down,
+                  and rate the attempt. They are disposable and scoped to your personal
+                  lab account only.
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  How to run one
+                </p>
+                <ol className="mt-1 list-decimal space-y-1 pl-4 leading-relaxed text-slate-300">
+                  <li>Pick a domain chip, then a drill — the header shows its task and minute budget.</li>
+                  <li>Read the Cost, Setup, and Teardown boxes before touching anything.</li>
+                  <li>
+                    Start the clock (<InlineCode text="t" />) and work the numbered steps
+                    in the CLI or Console.
+                  </li>
+                  <li>
+                    Try each Find-table item yourself before revealing it (
+                    <InlineCode text="r" /> reveals the next).
+                  </li>
+                  <li>
+                    Compare against the good answer, then rate the attempt (passed /
+                    shaky / failed) and log it — the rehearsal log below builds your
+                    attempt history.
+                  </li>
+                  <li>Tear down what you created and verify it is gone, the same day.</li>
+                </ol>
+              </div>
+              <p className="text-slate-400">Pick a drill from the list to open it.</p>
+            </div>
           )}
 
           <div className="card space-y-2">

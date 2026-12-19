@@ -54,6 +54,7 @@ Status meanings: **Not started** = not yet studied; **Learning** = explanation o
 
 | Date | Exercise | Evidence and limits | Resource state |
 |---|---|---|---|
+| 2026-12-19 | Lab account plan check (week 0) | Learner confirmed the personal lab account is on the AWS Free plan. | No resources created or changed. |
 | 2026-12-19 | Budget guardrails (restart plan Part 6.1) | Monthly COST budget `soa-c03-lab-guardrails` created via CLI with two ACTUAL alerts (absolute $10/$25); email recipient verified Active; redundant duplicate budget deleted; `describe-budget` readback matched. | Guardrails live: drill safety precondition met, DR1 unblocked. Open: whether budget actuals count credit-covered spend — observe after the first drill. |
 | 2026-10-04 | Lab 03 IAM-only lifecycle | IAM policy evaluation, learner Console inspection, and authorized cleanup complete. IaC recreation and KMS exercise not performed. | Lab role, instance profile, and both custom policies deleted; exact readbacks returned `NoSuchEntity`. No compute, buckets, KMS keys, or Organizations controls changed. |
 | 2026-09-28 | Read-only playground reconnaissance | Confirmed caller identity and surveyed selected account services. | No resources created or changed. |
