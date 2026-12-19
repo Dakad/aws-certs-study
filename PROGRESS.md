@@ -22,7 +22,7 @@ Per-set results only (date, source, timed or untimed, score, score by domain). T
 | Date | Source | Timed | Score | By domain | Notes |
 |---|---|---|---|---|---|
 | 2026-12-17 | Daily 10 (D1) | untimed | 7/10 (70%) | D1 7/10 |
-| 2026-12-18 | Daily 10 (all domains) | untimed | 8/10 (80%) | D1 1/1 · D2 2/3 · D3 2/3 · D4 2/2 · D5 1/1 | First recall row of the restart plan; misses pending misconception notes |
+| 2026-12-18 | Daily 10 (all domains) | untimed | 8/10 (80%) | D1 1/1 · D2 2/3 · D3 2/3 · D4 2/2 · D5 1/1 | First recall row of the restart plan; misses decoded 2026-12-18 (domain-3:6 plus one unresolved D2) — see LEARNING_NOTES |
 
 ## Domain status
 

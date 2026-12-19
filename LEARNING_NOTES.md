@@ -59,3 +59,10 @@ Use these notes with the [revision workflow](REVISION.md) before timed mixed pra
 - Learner found the scenario-first approach unhelpful because the service map was unfamiliar. Preference: start the relevant domain lab before returning to scenarios; scenarios must use signals established through the lab or a prior explicit service map.
 
 | 2026-12-17 | Daily 10 (D1) | untimed | 7/10 (70%) | D1 7/10 |
+
+## 2026-12-18
+
+- First unfiltered Daily 10 of the restart plan: 8/10 (80%) untimed (D1 1/1 · D2 2/3 · D3 2/3 · D4 2/2 · D5 1/1); row in PROGRESS.md.
+- Misses decoded from browser storage (`soa-c03:daily-history` false flags): SOA-C03-domain-3:6 (StackSets service-managed vs self-managed; key C) is today's D3 miss — certain from the per-domain counts. Today's D2 miss is one of SOA-C03-practice-2:16 (Aurora Global Database: sub-second replication lag, ~1-minute promotion; key B) or SOA-C03-domain-2:5 (DynamoDB MREC: last-writer-wins on the whole item; key A); the learner could not distinguish which ("random pick"). Both stay false-flagged and carry draw weight 3, so the next Daily 10 is likely to re-draw one or both, resolving the ambiguity and clearing the flag on a correct answer.
+- Older false flags remain in storage from earlier unlogged sessions (practice-2:1 and practice-2:23 [D1], domain-4:2 [D4], domain-5:5 and domain-5:8 [D5], plus whichever D2 flag is not today's). Learner decision 2026-12-18: not logged as practice rows; they remain review material via the draw weighting.
+- Process fix: the dev-build miss log (`#misses`, dev-only) now records every miss with date, source, file, question, domain, and stem snippet; its "Copy as notes" export produces LEARNING_NOTES-shaped bullets. The Pages build ships without it by design.
