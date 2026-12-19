@@ -1,6 +1,6 @@
 # AWS CloudOps study progress
 
-**Last updated:** 2026-12-18  
+**Last updated:** 2026-12-19  
 **Current lab profile:** `personal-cloudops-lab`, region `eu-north-1`. Personal-account setup explicitly authorized and verified on 2026-10-04. Account identifiers and authentication details are not retained.
 
 ## Restart 2026-12-17
@@ -52,6 +52,7 @@ Status meanings: **Not started** = not yet studied; **Learning** = explanation o
 
 | Date | Exercise | Evidence and limits | Resource state |
 |---|---|---|---|
+| 2026-12-19 | Budget guardrails (restart plan Part 6.1) | Monthly COST budget `soa-c03-lab-guardrails` created via CLI with two ACTUAL alerts (absolute $10/$25); email recipient verified Active; redundant duplicate budget deleted; `describe-budget` readback matched. | Guardrails live: drill safety precondition met, DR1 unblocked. Open: whether budget actuals count credit-covered spend — observe after the first drill. |
 | 2026-10-04 | Lab 03 IAM-only lifecycle | IAM policy evaluation, learner Console inspection, and authorized cleanup complete. IaC recreation and KMS exercise not performed. | Lab role, instance profile, and both custom policies deleted; exact readbacks returned `NoSuchEntity`. No compute, buckets, KMS keys, or Organizations controls changed. |
 | 2026-09-28 | Read-only playground reconnaissance | Confirmed caller identity and surveyed selected account services. | No resources created or changed. |
 | 2026-09-28–2026-10-03 | CloudWatch CPU alarm observation | Existing workload alarm inspected in the Console; it transitioned from `INSUFFICIENT_DATA` to `OK` with continuous low CPU data. | Existing alarm is not a disposable lab resource. Do not edit, import, apply IaC to, or delete it. |
