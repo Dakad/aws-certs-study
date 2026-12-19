@@ -1,0 +1,24 @@
+name: Lint GitHub workflows
+
+# actionlint over .github/workflows; shellcheck (installed via .mise.toml
+# [tools]) validates any run: blocks. Triggered on any .github/ change.
+
+on:
+  push:
+    paths:
+      - ".github/**"
+  pull_request:
+    paths:
+      - ".github/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+      - run: mise run workflow:lint

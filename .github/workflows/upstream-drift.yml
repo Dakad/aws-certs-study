@@ -1,0 +1,34 @@
+name: Monthly upstream-drift check
+
+# Verifies the pinned third-party revision recorded in
+# aws-cloudops/knowledge/upstream-sources.yml still resolves upstream and
+# reports commits on the upstream default branch since the pin. The check
+# fails (exit 1) when drift exists: issues are disabled on this repo, so a
+# red scheduled run is the review signal for the upstream sync workflow.
+
+on:
+  schedule:
+    # 1st of the month, 05:23 UTC.
+    - cron: "23 5 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-drift
+  cancel-in-progress: true
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+      - name: Install app dependencies
+        run: npm ci
+        working-directory: app
+      - name: Check upstream drift
+        run: mise run upstream:drift
+        env:
+          GH_TOKEN: ${{ github.token }}

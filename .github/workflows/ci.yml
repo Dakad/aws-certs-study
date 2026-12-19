@@ -1,0 +1,34 @@
+name: CI gates
+
+# Full gate suite on every push to main (plus manual dispatch): the five app
+# gates from AGENTS.md, run in gate order. Relationship-graph drift is covered
+# separately by relationship-graph.yml on pull requests.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+      - name: Install app dependencies
+        run: npm ci
+        working-directory: app
+      - name: Run gates (parse, schedule, lint, test, build)
+        run: |
+          mise run app:parse
+          mise run app:schedule
+          mise run app:lint
+          mise run app:test
+          mise run app:build

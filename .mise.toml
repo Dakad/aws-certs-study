@@ -2,6 +2,8 @@
 uv = "0.11.26"
 "conda:graphviz" = "14.1.2"
 node = "24"
+actionlint = "1.7.12"
+shellcheck = "0.12.0"
 
 [tasks."app:dev"]
 description = "Run the Vite dev server for the practice app; knowledge content and mocks are included (dev-only globs)"
@@ -58,3 +60,15 @@ run = [
   "uv run aws-cloudops/knowledge/relationships/tools/generate-service-graph.py --format dot --focus securityhub --check",
   "uv run aws-cloudops/knowledge/relationships/tools/generate-service-graph.py --format dot --focus kms --check",
 ]
+
+[tasks."workflow:lint"]
+description = "Run actionlint over .github/workflows; shellcheck (from [tools]) validates any run: blocks"
+run = "actionlint"
+
+[tasks."link:check"]
+description = "Weekly link-rot check: fetch every unique docs.aws.amazon.com URL referenced under aws-cloudops/**/*.md and fail on HTTP 4xx/5xx or unreachable-after-retry; redirects are reported but not failures (options: --concurrency N, --timeout SECONDS)"
+run = "cd app && npm run link-check"
+
+[tasks."upstream:drift"]
+description = "Monthly upstream-drift check: verify the pinned third-party revision in aws-cloudops/knowledge/upstream-sources.yml still resolves and report commits on the upstream default branch since the pin; fails (exit 1) when drift exists, since issues are disabled on this repo and a red run is the review signal"
+run = "cd app && npm run upstream-drift"
