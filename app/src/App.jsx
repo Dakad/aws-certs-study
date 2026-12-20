@@ -88,9 +88,17 @@ export default function App() {
   const cycleTheme = () =>
     setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]);
 
-  // Keep the URL canonical: "#daily", "#drills/domain-4/DR12", etc.
+  // Keep the URL canonical: "#daily", "#drills/domain-4/DR12", etc. A hash
+  // change is a navigation to a new view, so start that view at the top: the
+  // browser only moves the viewport on a hash change when an element matches
+  // the fragment, and route hashes like "#knowledge/concepts/…" match none,
+  // so without this every page keeps the previous view's scroll offset (the
+  // reader lands mid-document after a prev/next jump).
   useEffect(() => {
-    const onHash = () => setPage(parseHash(window.location.hash));
+    const onHash = () => {
+      setPage(parseHash(window.location.hash));
+      window.scrollTo(0, 0);
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
