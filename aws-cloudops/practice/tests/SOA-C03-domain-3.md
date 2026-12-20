@@ -1,8 +1,8 @@
 # SOA-C03 domain set 3: deployment, provisioning, and automation
 
-**What this is:** 18 original practice questions on SOA-C03 Domain 3 (Deployment, Provisioning, and Automation, 22% of the exam), written for this study plan. They target the authoring gaps from restart plan Part 3.2: CloudFormation change sets, drift, StackSets, DeletionPolicy versus UpdateReplacePolicy, Systems Manager beyond Run Command (State Manager, Patch Manager, maintenance windows, Automation), EC2 Image Builder, and ECS/CodeDeploy deployment controllers.
+**What this is:** 22 original practice questions on SOA-C03 Domain 3 (Deployment, Provisioning, and Automation, 22% of the exam), written for this study plan. They target the authoring gaps from restart plan Part 3.2: CloudFormation change sets, drift, StackSets, DeletionPolicy versus UpdateReplacePolicy, Systems Manager beyond Run Command (State Manager, Patch Manager, maintenance windows, Automation), EC2 Image Builder, and ECS/CodeDeploy deployment controllers. Q19–Q20 (CDK construct levels) and Q21–Q22 (managed-node registration: Default Host Management Configuration versus hybrid activations) were added 2026-12-20 after an external practice quiz exposed those gaps.
 **Method:** weekday Daily 10 recall draws from this file; order is easy to hard. Multiple-response questions are written as numbered statements with combinations as the options, so each still has a single letter.
-**Answer key:** at the end. Every answer was verified against current AWS documentation on 2026-12-17; each entry's `Source:` line is a live docs.aws.amazon.com URL. Log every miss with its domain and the misconception behind it.
+**Answer key:** at the end. Every answer was verified against current AWS documentation on 2026-12-17; Q19–Q22 on 2026-12-20. Each entry's `Source:` line is a live docs.aws.amazon.com URL. Log every miss with its domain and the misconception behind it.
 
 ---
 
@@ -214,6 +214,50 @@ Before applying a CloudFormation template update that will replace a production 
 - C. Run drift detection against the production stack
 - D. Create a change set, review its resource impact, and execute it only when satisfied
 
+### 19.
+
+`medium`
+
+A compliance baseline requires the CloudFormation template synthesized from a team's CDK app to contain exactly the resources the team declares — no extra resources and no property defaults injected by the toolkit. Which construct level should the team use for those resources?
+
+- A. L1 constructs, the `Cfn`-prefixed classes generated from the CloudFormation resource specification
+- B. L2 constructs, which add sensible defaults and helper methods on top of one resource
+- C. L3 constructs, patterns that combine several resources behind one interface
+- D. Custom resources implemented by a Lambda function
+
+### 20.
+
+`medium`
+
+The same team relaxes the baseline: they now want the toolkit to apply encryption and access-control defaults per resource with minimal code, while each resource still appears as its own resource in the synthesized template. Which construct level fits?
+
+- A. L1 constructs, with the defaults written by hand in every construct
+- B. L2 constructs, which apply curated defaults while each construct maps to one resource
+- C. L3 patterns, which replace each resource with a multi-resource pattern
+- D. Custom resources, which call the service APIs during deployment
+
+### 21.
+
+`medium`
+
+Every EC2 instance launched in one account and Region must appear as a Systems Manager managed node within a day of launch. The platform team forbids per-instance IAM roles or instance profiles: rotating them across the launch templates owned by several teams is the cost they are trying to remove. All instances run the current SSM Agent with IMDSv2 enforced. Which change meets the requirement?
+
+- A. Create a hybrid activation and register each instance from its user data
+- B. Enable Default Host Management Configuration for that account and Region
+- C. Add an instance profile with the AmazonSSMManagedInstanceCore policy to every launch template
+- D. Create a State Manager association that installs and registers the agent
+
+### 22.
+
+`medium`
+
+The organization extends managed-node coverage to on-premises Linux servers and to servers in another cloud. The EC2 fleet keeps using Default Host Management Configuration. Which mechanism registers the non-EC2 servers as managed nodes?
+
+- A. Extend Default Host Management Configuration to the other cloud's account and Region
+- B. Hybrid activations: register each server with an activation code and ID
+- C. Attach an instance profile through the on-premises hypervisor
+- D. Target a State Manager association at the servers' IP addresses
+
 ---
 
 ## Answer key
@@ -273,3 +317,15 @@ Source: https://docs.aws.amazon.com/systems-manager/latest/userguide/session-man
 
 **18. D.** A change set previews the exact impact of a template update — which resources will be added, modified, replaced, or deleted — and CloudFormation applies changes only when you execute the change set. Drift detection (C) shows divergence from reality, not the planned update's impact. Domain 3.
 Source: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-changesets.html.
+
+**19. A.** L1 constructs map one-to-one to a single CloudFormation resource and expose its properties with no added defaults, so the synthesized template contains exactly what the team wrote. L2 constructs add sensible defaults (B), which the baseline forbids; L3 patterns combine several resources behind one construct (C), changing the template shape; custom resources run provider code at deploy time rather than mapping to a resource type (D). Domain 3.
+Source: https://docs.aws.amazon.com/cdk/v2/guide/constructs.html.
+
+**20. B.** L2 constructs are the curated layer: sensible defaults and best-practice properties per resource, with one construct per resource in the template. A meets the requirement but re-introduces the hand-written boilerplate the team removed; C changes the template shape beyond what was asked, because patterns compose several resources; D runs code at deploy time instead of synthesizing a resource. Domain 3.
+Source: https://docs.aws.amazon.com/cdk/v2/guide/constructs.html.
+
+**21. B.** Default Host Management Configuration is an account-and-Region setting that gives Systems Manager the permissions needed to register eligible EC2 instances (IMDSv2 enabled, current SSM Agent) as managed nodes, with no per-instance profile. Hybrid activations register on-premises and external servers and need per-instance registration (A); C is exactly the mechanism the team forbade; D requires managed nodes to exist before an association can target them. Domain 3.
+Source: https://docs.aws.amazon.com/systems-manager/latest/userguide/default-host-management-configuration.html.
+
+**22. B.** Default Host Management Configuration covers EC2 instances in an account and Region only; on-premises and external machines are registered as managed nodes through hybrid activations (registration code plus IAM), the mechanism built for non-EC2 hosts. A cannot cover machines outside the account's EC2 fleet; C and D are not registration mechanisms for hosts that hold no AWS credentials. Domain 3.
+Source: https://docs.aws.amazon.com/systems-manager/latest/userguide/hybrid-activation-managed-nodes.html.

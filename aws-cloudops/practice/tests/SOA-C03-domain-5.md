@@ -1,8 +1,8 @@
 # SOA-C03 domain set 5: networking and content delivery
 
-**What this is:** 18 original practice questions on SOA-C03 Domain 5 (Networking and Content Delivery, 18% of scored content), written for this study plan. They target the networking gaps from restart plan Part 3.2: VPC endpoints and PrivateLink, NACL evaluation and statelessness, Flow Logs, Reachability Analyzer, Route 53 routing policies, CloudFront caching and invalidation, Global Accelerator, Site-to-Site VPN, WAF web ACL scope, and network cost optimization. NAT-gateway routing, OAC for private S3, private hosted zones, peering vs Transit Gateway, and WAF rate-based rules are already covered in sets 1–2 and are only touched as combinations here.
+**What this is:** 22 original practice questions on SOA-C03 Domain 5 (Networking and Content Delivery, 18% of scored content), written for this study plan. They target the networking gaps from restart plan Part 3.2: VPC endpoints and PrivateLink, NACL evaluation and statelessness, Flow Logs, Reachability Analyzer, Route 53 routing policies, CloudFront caching and invalidation, Global Accelerator, Site-to-Site VPN, WAF web ACL scope, and network cost optimization. NAT-gateway routing, OAC for private S3, private hosted zones, peering vs Transit Gateway, and WAF rate-based rules are already covered in sets 1–2 and are only touched as combinations here. Q19–Q20 (NLB listener protocols: TCP passthrough versus TLS termination, and layer-7 routing) and Q21–Q22 (security-group direction for health checks and for client traffic) were added 2026-12-20 after an external practice quiz exposed those gaps.
 **Method:** weekday Daily 10 recall draws from this file; order is easy to hard. Multiple-response questions are written as numbered statements with combinations as the options, so each still has a single letter.
-**Answer key:** at the end. Every answer was verified against current AWS documentation on 2026-12-17; each entry's `Source:` line is a live docs.aws.amazon.com URL. Log every miss with its domain and the misconception behind it.
+**Answer key:** at the end. Every answer was verified against current AWS documentation on 2026-12-17; Q19–Q22 on 2026-12-20. Each entry's `Source:` line is a live docs.aws.amazon.com URL. Log every miss with its domain and the misconception behind it.
 
 ---
 
@@ -221,6 +221,50 @@ A workload runs on 200 EC2 instances, each with an auto-assigned public IPv4 add
 - C. Move the instances to private subnets, removing the public IPv4 addresses, and reach S3 through an S3 gateway endpoint, which has no additional charge
 - D. Attach a WAF web ACL to the instances to reduce the number of billable IP addresses
 
+### 19.
+
+`higher`
+
+Backend servers authenticate clients by validating client certificates during the TLS handshake; the handshake must complete between client and server, with no intermediary terminating or re-encrypting the session. A load balancer is added in front of them. Which configuration meets the requirement?
+
+- A. An ALB HTTPS listener on port 443 forwarding to an HTTPS target group
+- B. An NLB TLS listener on port 443 forwarding to a TCP target group
+- C. An NLB TCP listener on port 443 forwarding to a TCP target group
+- D. An NLB TLS listener on port 443 forwarding to a TLS target group
+
+### 20.
+
+`medium`
+
+The requirement changes: TLS termination at the load balancer is now acceptable, and the load balancer must route requests to different target groups by HTTP header and path. Which configuration provides the header and path routing?
+
+- A. An NLB TCP listener on port 443
+- B. An NLB TLS listener on port 443
+- C. An ALB HTTPS listener on port 443 with listener rules on headers and paths
+- D. An NLB TCP listener on port 443 with a TLS target group
+
+### 21.
+
+`medium`
+
+After cutting over from an old web tier to an Application Load Balancer, every target fails health checks on the application port. The targets' security group allows that port only from the old tier's security group; the instances answer correctly when tested locally on each instance. Which change makes the health checks pass?
+
+- A. Add an outbound rule to the targets' security group allowing the port to the load balancer's security group
+- B. Add an inbound rule to the load balancer's security group allowing the port from the targets' security group
+- C. Add an inbound rule to the targets' security group allowing the port from the load balancer's security group
+- D. Register the targets by IP address instead of instance ID
+
+### 22.
+
+`higher`
+
+After the health-check fix, targets report healthy but internet clients cannot reach the application through the new load balancer. The targets' security group allows the application port from the load balancer's security group; the load balancer's security group allows port 443 only from the old tier's security group, which no longer exists. Where does the missing permission live?
+
+- A. In an inbound rule on the targets' security group allowing port 443 from anywhere
+- B. In an inbound rule on the load balancer's security group allowing port 443 from the client range
+- C. In an outbound rule on the targets' security group allowing responses to clients
+- D. In a rule on the old tier's security group, restored for the new load balancer
+
 ---
 
 ## Answer key
@@ -280,3 +324,15 @@ Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load
 
 **18. C.** AWS charges for all public IPv4 addresses, including public IPv4 addresses associated with running instances and Elastic IP addresses; moving instances to private subnets removes that per-address charge. S3 gateway endpoints provide reliable connectivity to S3 and DynamoDB without an internet gateway or NAT device, and there is no additional charge for using gateway endpoints. Domain 5.
 Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html and https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html.
+
+**19. C.** An NLB TCP listener passes the encrypted stream through at layer 4, so the servers complete the TLS handshake with the client and can validate its certificate. A TLS listener terminates TLS at the load balancer with its server certificate (B, D), so the client certificate never reaches the targets; an ALB HTTPS listener terminates at the load balancer as well (A). Domain 5.
+Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-listeners.html.
+
+**20. C.** Header and path routing is layer 7: only an application load balancer inspects HTTP requests. NLB listeners operate at layer 4 regardless of protocol — a TCP listener passes bytes through and a TLS listener terminates TLS, but neither reads HTTP headers (A, B, D). Domain 5.
+Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-rules.html.
+
+**21. C.** Health checks originate at the load balancer's nodes and terminate at the targets, so the targets' security group must allow inbound from the load balancer's security group. Security groups are stateful, so responses need no outbound rule (A); an inbound rule on the load balancer's security group governs client-to-load-balancer traffic, not load-balancer-to-target (B); the registration type does not change which security-group rules apply (D). Domain 5.
+Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-security-groups.html.
+
+**22. B.** Each security group gates traffic to the ENIs it is attached to; clients terminate at the load balancer, so the client-facing gate is the load balancer's inbound rule, which still points at a decommissioned tier. The targets only need the load-balancer hop, already fixed (A adds an unnecessary public path to the targets); SG statefulness makes C unnecessary; restoring a deleted tier's group (D) is not how the new load balancer's permissions are defined. Domain 5.
+Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-it-works.html.
