@@ -61,6 +61,6 @@ This is a personal study workspace for the AWS Certified CloudOps Engineer – A
 
 ## Repository workflow
 
-- Version control is mixed: plain-git branches plus an active Jujutsu (`jj`) working copy. The learner currently drives commits and pushes with plain git; use `gh` for GitHub operations. Keep changes focused and preserve unrelated work. Do not restructure VCS state (move or delete branches or jj bookmarks, rewrite, or prune) without the learner's explicit approval.
+- Version control is plain git only. Use `gh` for GitHub operations. Keep changes focused and preserve unrelated work. Do not restructure VCS state (move or delete branches, rewrite, or prune) without the learner's explicit approval.
 - Prefer relative Markdown links. After documentation changes, validate links and any YAML/front matter you edited.
 - Never store AWS credentials or sensitive account output in this repository.
